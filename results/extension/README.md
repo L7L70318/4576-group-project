@@ -67,7 +67,36 @@ assessment.
 | Are full-slope results caused by low power? | `tables/04_robust_framework/robust_framework_power_calibration.csv` |
 | Are paper-style tables robust to S1–S4? | `tables/04_robust_framework/table3_model_fit_and_tests.csv` |
 | Do high- and low-VIX states reject? | `tables/05_vix_robustness/vix_state_j_tests.csv` |
+| Is a hedging-pressure factor spanned? | `tables/06_positioning/hp_spanning.csv` |
+| Does the SDF need hedging pressure? | `tables/06_positioning/hp_model_comparison.csv` |
+| Does positioning predict the factors? | `tables/06_positioning/predictive_regressions.csv` |
 
 All monetary pricing errors are monthly unless explicitly annualized. Bootstrap
 p-values use null-imposing circular calendar blocks; exact draw counts and
 block lengths are stored in the corresponding tables.
+
+## Trader positioning (candidate extension)
+
+The HP factor is long the five commodities with the highest CFTC hedging pressure
+(commercial short minus long, over their sum) and short the five lowest. The
+primary signal averages 12 months of reports and is lagged two months, because
+exact release dates are not available. A one-month signal and a three-month lag
+are robustness checks. Return months affected by shutdown release backlogs are
+dropped.
+
+- **HP earns a premium.** The primary specification averages 0.86% per month in
+  the paper sample (1987-02 to 2011-09, p = 0.007) and 0.89% through 2025-10
+  (p = 0.002).
+- **The evidence that it is unspanned is mixed.** Its alpha against AVG, CARRY and
+  CMOM is 0.61% per month in the paper sample (p = 0.038) and 0.68% in the
+  extended sample (p = 0.006). The robustness checks give p = 0.119 and 0.097 in
+  the paper sample, and 0.064 and 0.021 in the extended sample.
+- **The SDF does not clearly need it.** The GMM coefficient on HP is insignificant
+  at 5% in every sample, specification and test-asset design (p >= 0.10), and OLS
+  R-squared rises by only about 1 to 3 points.
+- **Aggregate positioning is a weak predictor.** Of nine tests per sample, only
+  Working's T predicting lower AVG returns in the extended sample survives a Holm
+  correction (adjusted p = 0.008). It does not survive in the paper sample.
+
+P-values in this section are asymptotic, not bootstrap-calibrated like sections
+1 to 5, and the two samples overlap.
