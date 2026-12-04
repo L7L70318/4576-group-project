@@ -15,12 +15,25 @@ returns use the same quote-age and price filters as the replication. The signal
 for return month t uses returns from months t-L to t-1 only, and needs all L of
 them. The factor is long the K highest-signal commodities and short the K lowest,
 and its return is the N1 return, as for CARRY and CMOM.
+
+Tests fixed before estimation (the primary specification unless noted):
+
+- Out of sample: the paper's sample ends in 2011-09, and basis-momentum was first
+  presented publicly in 2015, so 2016-01 onward is post-publication.
+- Decay: the factor (and its alpha) regressed on a post-publication dummy.
+- Volatility: following the paper's Table 8, the factor, its long and short legs
+  and CARRY regressed on same-month innovations in the equity-volatility proxy
+  and in VIX.
+- Inference: Newey-West t-statistics, plus a studentized circular block
+  bootstrap (12-month blocks, 999 draws) that imposes the null on the tested
+  coefficient.
 """
 
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from project.asset_pricing import (
     FACTORS,
@@ -36,6 +49,16 @@ from project.paths import EXTENSION_TABLES, ROOT, load_config
 
 TABLES = EXTENSION_TABLES / "06_basis_momentum"
 PAPER_END = pd.Timestamp("2011-09-30")
+PUBLICATION_START = pd.Timestamp("2016-01-31")
+BOOTSTRAP_DRAWS = 999
+BLOCK_MONTHS = 12
+SEED = 4576
+PERIODS = [
+    ("paper_sample", None, PAPER_END),
+    ("post_paper", PAPER_END + pd.offsets.MonthEnd(1), None),
+    ("pre_publication", None, PUBLICATION_START - pd.offsets.MonthEnd(1)),
+    ("post_publication", PUBLICATION_START, None),
+]
 # (specification, lookback months, commodities per leg). The first row is the
 # primary specification; the others are robustness checks.
 SPECIFICATIONS = [
@@ -110,9 +133,109 @@ def long_short_factor(panel, signal, leg_size):
         if len(ranked) < 2 * leg_size:
             continue
         short, long = ranked.head(leg_size), ranked.tail(leg_size)
-        value = long.excess_return.mean(skipna=False) - short.excess_return.mean(skipna=False)
-        rows.append({"date": date, "BM": value, "universe": len(ranked)})
-    return pd.DataFrame(rows, columns=["date", "BM", "universe"]).set_index("date")
+        long_leg = long.excess_return.mean(skipna=False)
+        short_leg = -short.excess_return.mean(skipna=False)
+        rows.append(
+            {
+                "date": date,
+                "BM": long_leg + short_leg,
+                "BM_long": long_leg,
+                "BM_short": short_leg,
+                "universe": len(ranked),
+            }
+        )
+    columns = ["date", "BM", "BM_long", "BM_short", "universe"]
+    return pd.DataFrame(rows, columns=columns).set_index("date")
+
+
+def ols_nw(y, design):
+    """OLS coefficients and Newey-West t-statistics."""
+    nobs = len(y)
+    beta = np.linalg.lstsq(design, y, rcond=None)[0]
+    residual = y - design @ beta
+    bread = np.linalg.pinv(design.T @ design / nobs)
+    scores = design * residual[:, None]
+    covariance = bread @ long_run_covariance(scores, automatic_nw_lags(nobs)) @ bread / nobs
+    return beta, beta / np.sqrt(np.diag(covariance))
+
+
+def bootstrap_pvalue(y, design, column, rng, draws=BOOTSTRAP_DRAWS, block=BLOCK_MONTHS):
+    """Two-sided studentized block-bootstrap p-value for one coefficient.
+
+    The tested coefficient is removed from y, so resampled data satisfy the
+    null; whole rows are resampled in circular blocks to keep serial and
+    cross-sectional dependence.
+    """
+    beta, t_values = ols_nw(y, design)
+    null_y = y - design[:, column] * beta[column]
+    nobs = len(y)
+    exceed = 0
+    for _ in range(draws):
+        starts = rng.integers(0, nobs, size=int(np.ceil(nobs / block)))
+        index = ((starts[:, None] + np.arange(block)) % nobs).ravel()[:nobs]
+        _, t_star = ols_nw(null_y[index], design[index])
+        exceed += abs(t_star[column]) >= abs(t_values[column])
+    return (1 + exceed) / (draws + 1)
+
+
+def coefficient_row(frame, outcome, regressors, tested, rng):
+    """One regression, reporting the tested coefficient with both p-values."""
+    y = frame[outcome].to_numpy(float)
+    design = np.column_stack([np.ones(len(frame)), frame[regressors].to_numpy(float)])
+    names = ["intercept", *regressors]
+    column = names.index(tested)
+    beta, t_values = ols_nw(y, design)
+    return {
+        "outcome": outcome,
+        "regressors": "+".join(regressors) if regressors else "none",
+        "tested": tested,
+        "n_months": len(frame),
+        "start": frame.index.min(),
+        "end": frame.index.max(),
+        "estimate": beta[column],
+        "nw_t": t_values[column],
+        "nw_pvalue": 2 * stats.norm.sf(abs(t_values[column])),
+        "bootstrap_pvalue": bootstrap_pvalue(y, design, column, rng),
+    }
+
+
+def period_slice(frame, start, end):
+    if start is not None:
+        frame = frame[frame.index >= start]
+    if end is not None:
+        frame = frame[frame.index <= end]
+    return frame
+
+
+def out_of_sample_rows(joined, rng):
+    """Premium and alpha in each period, then the change after publication."""
+    rows = []
+    for period, start, end in PERIODS:
+        frame = period_slice(joined, start, end)
+        for regressors, tested in [([], "intercept"), (FACTORS, "intercept")]:
+            row = coefficient_row(frame, "BM", regressors, tested, rng)
+            row["statistic"] = "alpha" if regressors else "mean"
+            rows.append({"period": period, **row})
+    decay = joined.assign(POST_PUBLICATION=(joined.index >= PUBLICATION_START).astype(float))
+    for regressors, statistic in [
+        (["POST_PUBLICATION"], "mean_change"),
+        ([*FACTORS, "POST_PUBLICATION"], "alpha_change"),
+    ]:
+        row = coefficient_row(decay, "BM", regressors, "POST_PUBLICATION", rng)
+        rows.append({"period": "full_extended", **row, "statistic": statistic})
+    return rows
+
+
+def volatility_rows(joined, volatility, rng):
+    """Table 8 style: factor returns on same-month volatility innovations."""
+    rows = []
+    for innovation in volatility.columns:
+        frame = joined.join(volatility[innovation], how="inner").dropna(
+            subset=["BM", "BM_long", "BM_short", "CARRY", innovation]
+        )
+        for outcome in ["BM", "BM_long", "BM_short", "CARRY"]:
+            rows.append(coefficient_row(frame, outcome, [innovation], innovation, rng))
+    return rows
 
 
 def spanning_row(frame):
@@ -184,7 +307,19 @@ def main():
     audit.to_csv(TABLES / "contract_audit.csv", index=False)
     print(audit.to_string(index=False))
 
-    spanning, models, series = [], [], []
+    equity = pd.read_parquet(ROOT / "data/processed/equity_volatility_monthly.parquet")
+    vix = pd.read_parquet(ROOT / "data/processed/vix_monthly.parquet").set_index("date").vix
+    volatility = pd.concat(
+        [
+            equity["delta_vol_equity_g20_proxy"].rename("DELTA_VOL_EQUITY"),
+            vix.diff().rename("DELTA_VIX"),
+        ],
+        axis=1,
+    )
+    volatility.index = pd.to_datetime(volatility.index)
+
+    rng = np.random.default_rng(SEED)
+    spanning, models, series, out_of_sample, volatility_tests = [], [], [], [], []
     for extended, sample_name in [(False, "paper_sample"), (True, "extended_sample")]:
         sample = table_robustness.construct_sample(extended)
         for specification, lookback, leg_size in SPECIFICATIONS:
@@ -192,7 +327,15 @@ def main():
             factor = long_short_factor(sample["data"], signal, leg_size)
             labels = {"sample": sample_name, "spec": specification}
             series.append(factor.reset_index().assign(**labels))
-            joined = sample["factors"][FACTORS].join(factor.BM, how="inner").dropna()
+            legs = sample["factors"][FACTORS].join(
+                factor[["BM", "BM_long", "BM_short"]], how="inner"
+            )
+            for row in volatility_rows(legs, volatility, rng):
+                volatility_tests.append({**labels, **row})
+            joined = legs[[*FACTORS, "BM"]].dropna()
+            if extended:
+                for row in out_of_sample_rows(joined, rng):
+                    out_of_sample.append({"spec": specification, **row})
             subsamples = [(sample_name, joined)]
             if extended:
                 subsamples.append(("post_paper", joined.loc[joined.index > PAPER_END]))
@@ -217,6 +360,8 @@ def main():
         "bm_factor_returns": pd.concat(series),
         "bm_spanning": pd.DataFrame(spanning),
         "bm_model_comparison": pd.DataFrame(models),
+        "bm_out_of_sample": pd.DataFrame(out_of_sample),
+        "bm_volatility_exposure": pd.DataFrame(volatility_tests),
     }
     for name, table in outputs.items():
         table.to_csv(TABLES / f"{name}.csv", index=False)

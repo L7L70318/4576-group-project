@@ -70,34 +70,55 @@ assessment.
 | Does basis-momentum earn a premium beyond the three factors? | `tables/06_basis_momentum/bm_spanning.csv` |
 | Does the SDF need basis-momentum? | `tables/06_basis_momentum/bm_model_comparison.csv` |
 | Is the second-contract construction consistent? | `tables/06_basis_momentum/contract_audit.csv` |
+| Does basis-momentum survive after publication? | `tables/06_basis_momentum/bm_out_of_sample.csv` |
+| Does basis-momentum carry volatility risk? | `tables/06_basis_momentum/bm_volatility_exposure.csv` |
 
 All monetary pricing errors are monthly unless explicitly annualized. Bootstrap
 p-values use null-imposing circular calendar blocks; exact draw counts and
 block lengths are stored in the corresponding tables.
 
-## Basis-momentum horse race (candidate extension)
+## Basis-momentum: a rival risk source (candidate extension)
 
 Basis-momentum (Boons and Prado, 2019) is the past 12-month return of the held
-contract minus that of the next contract on the curve. It captures how the curve
-slope has been changing, while CARRY captures its level. The factor is long the
-five highest-signal commodities and short the five lowest. A three-commodity
-leg and a six-month signal are robustness checks fixed before estimation. The
-held contract is the replication's own contract in every month (see
-`contract_audit.csv`).
+contract minus that of the next contract on the curve. CARRY measures the slope
+of the futures curve; basis-momentum measures how that slope has been changing.
+The factor is long the five highest-signal commodities and short the five lowest.
+A three-commodity leg and a six-month signal are robustness checks. All tests
+below were fixed before estimation. Bootstrap p-values use 12-month circular
+blocks with 999 draws, impose the null, and cannot fall below 0.001.
 
-- **Large premium.** The primary factor earns 1.63% per month in the paper sample
-  (1975-04 to 2011-09, annualized Sharpe 0.96, p < 0.001).
-- **Not explained by AVG, CARRY and CMOM.** Its alpha is 1.33% per month
-  (p < 0.001); both robustness versions also have p < 0.001. CARRY explains part
-  of it (beta 0.28), but the three factors explain only about 8% of its variance.
-- **Weaker after the paper's sample.** From 2011-10 to 2025-12 the primary factor
-  earns 1.08% per month (p = 0.034), with alpha 0.78% (p = 0.090). The robustness
-  versions are not significant in this period (alpha p = 0.44 and 0.54).
-- **The 12 test assets cannot price it.** Adding BM to the SDF raises OLS
-  R-squared by at most about 3.5 points, its GMM coefficient is never significant
-  (p >= 0.22), and its estimated price of risk is negative. Because none of the
-  test assets is sorted on basis-momentum, they carry little information about
-  it. The spanning regression is therefore the direct test.
+**1. It earns a large premium the paper's model misses.** In the paper sample
+(1975-04 to 2011-09) the primary factor earns 1.63% per month (bootstrap
+p = 0.001), close to the 18.4% per year Boons and Prado report. Its alpha
+against AVG, CARRY and CMOM is 1.33% per month (bootstrap p = 0.001), and both
+robustness versions are also significant.
 
-P-values in this section are asymptotic, not bootstrap-calibrated like sections
-1 to 5, and the post-paper period is part of the extended sample.
+**2. Like CARRY, it loses when global equity volatility rises.** Using the
+paper's Table 8 equity-volatility innovation, the primary factor's slope is
+-2.21 in the paper sample (bootstrap p = 0.007), comparable with CARRY's -3.00 on
+the same months (p = 0.012). The exposure comes from the long leg, as for CARRY.
+Through 2025 it remains significant (-1.93, p = 0.007) while CARRY's is not
+(-1.58, p = 0.35). The six-month version is not significant in the extended
+sample (p = 0.37). VIX changes give no net exposure: the long and short legs
+load significantly in opposite directions and offset.
+
+**3. After publication, the evidence is weaker.** Basis-momentum was first
+presented in 2015. From 2016-01 to 2025-12 the primary factor earns 1.08% per
+month, but this is not significant (bootstrap p = 0.17), and its alpha is 0.71%
+(p = 0.35). The robustness versions are close to zero. The drop is not itself
+significant either (change in mean -0.49% per month, p = 0.57): ten years of
+data cannot tell a smaller premium from an unchanged one.
+
+**4. The 12 test assets cannot price it.** Adding basis-momentum to the SDF
+raises OLS R-squared by at most about 3.5 points and its GMM coefficient is never
+significant (p >= 0.22). None of the test assets is sorted on basis-momentum, so
+they carry little information about it; the alpha test is the direct one.
+
+**Interpretation.** Basis-momentum is a second, distinct source of commodity
+risk premia with the same bad-times exposure the paper documents for CARRY,
+consistent with Boons and Prado's volatility-risk explanation. Its premium is
+not clearly present after publication, which is consistent with either decay or
+too little data, and the analysis does not separate the two.
+
+The post-2011 subsample was inspected before the post-publication split was
+chosen; the publication date, decay test and volatility tests were not.

@@ -83,6 +83,49 @@ def test_spanning_alpha_detects_only_unspanned_premium():
     assert unspanned["alpha_nw_pvalue"] < 0.01
 
 
+def test_bootstrap_pvalue_matches_asymptotics_and_detects_real_effect():
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=300)
+    design = np.column_stack([np.ones(300), x])
+    noise = rng.normal(size=300)
+    _, t_values = bm.ols_nw(noise, design)
+    asymptotic_p = 2 * bm.stats.norm.sf(abs(t_values[1]))
+    null_p = bm.bootstrap_pvalue(noise, design, 1, np.random.default_rng(2), draws=499)
+    real_p = bm.bootstrap_pvalue(0.5 * x + noise, design, 1, np.random.default_rng(2), draws=199)
+    assert abs(null_p - asymptotic_p) < 0.03
+    assert real_p < 0.01
+
+
+def test_decay_dummy_measures_change_after_publication():
+    dates = pd.date_range("2005-01-31", "2025-12-31", freq="ME")
+    rng = np.random.default_rng(3)
+    frame = pd.DataFrame(rng.normal(0, 0.001, (len(dates), 3)), index=dates, columns=bm.FACTORS)
+    frame["BM"] = np.where(dates >= bm.PUBLICATION_START, 0.002, 0.012) + rng.normal(
+        0, 0.001, len(dates)
+    )
+    rows = bm.out_of_sample_rows(frame, np.random.default_rng(4))
+    change = next(row for row in rows if row["statistic"] == "mean_change")
+    assert np.isclose(change["estimate"], -0.010, atol=0.0005)
+    periods = {row["period"] for row in rows}
+    assert {"paper_sample", "post_paper", "pre_publication", "post_publication"} <= periods
+
+
+def test_factor_legs_add_up():
+    date = pd.Timestamp("2020-03-31")
+    panel = pd.DataFrame(
+        {
+            "date": date,
+            "paper_code": CODES,
+            "excess_return": np.linspace(-0.02, 0.03, 10),
+            "mapping_status": "verified",
+            "selected_futcode": range(10),
+        }
+    )
+    signal = pd.DataFrame([np.arange(10.0)], index=[date], columns=CODES)
+    row = bm.long_short_factor(panel, signal, 5).loc[date]
+    assert np.isclose(row.BM, row.BM_long + row.BM_short)
+
+
 def test_prepare_public_writes_the_vix_file_the_extension_reads(tmp_path, monkeypatch):
     raw = tmp_path / "data/raw/auxiliary"
     raw.mkdir(parents=True)
