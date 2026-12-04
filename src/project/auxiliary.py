@@ -115,6 +115,10 @@ def prepare_public():
         m=d.groupby('month').tail(1)[['month','date','CLOSE']].rename(columns={'month':'date','date':'observation_date','CLOSE':'vix'})
         # Store raw level, NOT full-sample standardized z (would leak in OOS).
         m.to_parquet(out/'vix_monthly.parquet',index=False); result['vix']=m
+        # The VIX-state extension reads this file; date is the formation month.
+        interim=ROOT/'data/interim'; interim.mkdir(parents=True,exist_ok=True)
+        m.rename(columns={'date':'formation_month','vix':'VIX'}).to_csv(
+            interim/'vix_monthly.csv',index=False)
     files=sorted((raw/'cftc').glob('*.csv'))
     if files:
         d=pd.concat([pd.read_csv(p,dtype={'cftc_contract_market_code':'string'}) for p in files],ignore_index=True)

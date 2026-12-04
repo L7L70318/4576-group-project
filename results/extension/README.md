@@ -67,7 +67,37 @@ assessment.
 | Are full-slope results caused by low power? | `tables/04_robust_framework/robust_framework_power_calibration.csv` |
 | Are paper-style tables robust to S1–S4? | `tables/04_robust_framework/table3_model_fit_and_tests.csv` |
 | Do high- and low-VIX states reject? | `tables/05_vix_robustness/vix_state_j_tests.csv` |
+| Does basis-momentum earn a premium beyond the three factors? | `tables/06_basis_momentum/bm_spanning.csv` |
+| Does the SDF need basis-momentum? | `tables/06_basis_momentum/bm_model_comparison.csv` |
+| Is the second-contract construction consistent? | `tables/06_basis_momentum/contract_audit.csv` |
 
 All monetary pricing errors are monthly unless explicitly annualized. Bootstrap
 p-values use null-imposing circular calendar blocks; exact draw counts and
 block lengths are stored in the corresponding tables.
+
+## Basis-momentum horse race (candidate extension)
+
+Basis-momentum (Boons and Prado, 2019) is the past 12-month return of the held
+contract minus that of the next contract on the curve. It captures how the curve
+slope has been changing, while CARRY captures its level. The factor is long the
+five highest-signal commodities and short the five lowest. A three-commodity
+leg and a six-month signal are robustness checks fixed before estimation. The
+held contract is the replication's own contract in every month (see
+`contract_audit.csv`).
+
+- **Large premium.** The primary factor earns 1.63% per month in the paper sample
+  (1975-04 to 2011-09, annualized Sharpe 0.96, p < 0.001).
+- **Not explained by AVG, CARRY and CMOM.** Its alpha is 1.33% per month
+  (p < 0.001); both robustness versions also have p < 0.001. CARRY explains part
+  of it (beta 0.28), but the three factors explain only about 8% of its variance.
+- **Weaker after the paper's sample.** From 2011-10 to 2025-12 the primary factor
+  earns 1.08% per month (p = 0.034), with alpha 0.78% (p = 0.090). The robustness
+  versions are not significant in this period (alpha p = 0.44 and 0.54).
+- **The 12 test assets cannot price it.** Adding BM to the SDF raises OLS
+  R-squared by at most about 3.5 points, its GMM coefficient is never significant
+  (p >= 0.22), and its estimated price of risk is negative. Because none of the
+  test assets is sorted on basis-momentum, they carry little information about
+  it. The spanning regression is therefore the direct test.
+
+P-values in this section are asymptotic, not bootstrap-calibrated like sections
+1 to 5, and the post-paper period is part of the extended sample.
