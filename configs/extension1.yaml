@@ -1,0 +1,17 @@
+# Fixed before inspecting Extension 1 estimates. Returns and shares are decimals.
+start: '2000-01-31'
+end: '2025-12-31'
+position_history_start: '1995-01-31'
+ar_min_observations: 36
+max_report_age_days: 35
+portfolio_leg_size: 5
+oos_min_observations: 60
+oos_start: '2005-01-31'
+post_paper_start: '2011-10-31'
+hac_lags: [3, 6, 12]
+primary_hac_lags: 6
+release_buffers_days: [0, 7]
+# CFTC releases after some futures settlement times; do not use same-day releases.
+allow_same_day_release: false
+# Incomplete 2013 catch-up dates: do not infer which report was newest at October end.
+unresolved_formation_months: ['2013-10-31']

@@ -1,0 +1,12 @@
+# Revised study: no lag/horizon selection by statistical significance.
+primary_metric: share_ar_innovation
+metrics: [share_ar_innovation, working_t_ar_innovation, share_first_difference]
+granger_lags: [1, 3, 6]
+local_projection_horizons: [0, 1, 2, 3, 4, 5, 6]
+lp_history_lags: 3
+primary_hac_lags: 6
+hac_lags: [3, 6, 12]
+oos_start: '2005-01-31'
+oos_min_observations: 60
+alpha: 0.05
+release_buffers_days: [0, 7]
