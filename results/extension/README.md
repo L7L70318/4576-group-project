@@ -103,9 +103,12 @@ of the contracts the replication holds: aggregate variance uses an
 equal-weighted index of them, average variance averages each commodity's own
 variance. Both are winsorized at 1% and 99% and standardized, and the
 innovation is the monthly change. A one-standard-deviation innovation lowers the
-primary factor's return by 0.69% per month for aggregate variance (bootstrap
+primary factor's return by 0.68% per month for aggregate variance (bootstrap
 p = 0.017) and 0.71% for average variance (p = 0.026) in the paper sample,
-about -8.3% and -8.5% annualized. Boons and Prado report -9.58% and -7.67% for
+about -8.1% and -8.5% annualized. The shock size is the standard deviation of
+the innovation in each regression sample; `bm_volatility_exposure.csv` reports
+it as `shock_sd`, with the implied return change in
+`return_per_sd_shock_pct_month` and `return_per_sd_shock_pct_year`. Boons and Prado report -9.58% and -7.67% for
 their sort. Through 2025 both remain significant (p = 0.024 and 0.007). CARRY has
 no commodity-variance exposure in either sample (p >= 0.43). The three-commodity
 version agrees; the six-month version is not significant.

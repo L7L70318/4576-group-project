@@ -198,3 +198,25 @@ def test_variance_prediction_uses_last_month_level():
     rows = bm.predictive_rows(joined, levels, np.random.default_rng(6))
     row = next(r for r in rows if r["outcome"] == "BM" and r["tested"] == "VAR_COMMODITY_MKT")
     assert np.isclose(row["estimate"], 0.01, atol=0.001)
+
+
+def test_volatility_rows_report_return_per_one_sd_shock():
+    dates = pd.date_range("2000-01-31", periods=240, freq="ME")
+    rng = np.random.default_rng(7)
+    shock = pd.Series(rng.normal(0, 0.5, 240), index=dates, name="DELTA_VAR_COMMODITY_MKT")
+    joined = pd.DataFrame(
+        {
+            "BM": -0.02 * shock + rng.normal(0, 0.001, 240),
+            "BM_long": rng.normal(0, 0.01, 240),
+            "BM_short": rng.normal(0, 0.01, 240),
+            "CARRY": rng.normal(0, 0.01, 240),
+        },
+        index=dates,
+    )
+    rows = bm.volatility_rows(joined, shock.to_frame(), np.random.default_rng(8))
+    row = next(r for r in rows if r["outcome"] == "BM")
+    assert np.isclose(row["shock_sd"], shock.std(ddof=1))
+    expected = 100 * row["estimate"] * shock.std(ddof=1)
+    assert np.isclose(row["return_per_sd_shock_pct_month"], expected)
+    assert np.isclose(row["return_per_sd_shock_pct_year"], 12 * expected)
+    assert np.isclose(row["return_per_sd_shock_pct_month"], -2 * shock.std(ddof=1), rtol=0.05)

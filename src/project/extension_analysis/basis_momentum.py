@@ -240,8 +240,15 @@ def volatility_rows(joined, volatility, rng):
         frame = joined.join(volatility[innovation], how="inner").dropna(
             subset=["BM", "BM_long", "BM_short", "CARRY", innovation]
         )
+        # Size of a one-standard-deviation shock in this regression sample, so the
+        # slope can be read as the return change per typical volatility shock.
+        shock_sd = frame[innovation].std(ddof=1)
         for outcome in ["BM", "BM_long", "BM_short", "CARRY"]:
-            rows.append(coefficient_row(frame, outcome, [innovation], innovation, rng))
+            row = coefficient_row(frame, outcome, [innovation], innovation, rng)
+            row["shock_sd"] = shock_sd
+            row["return_per_sd_shock_pct_month"] = 100 * row["estimate"] * shock_sd
+            row["return_per_sd_shock_pct_year"] = 12 * row["return_per_sd_shock_pct_month"]
+            rows.append(row)
     return rows
 
 
