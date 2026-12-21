@@ -21,10 +21,13 @@ from project.asset_pricing import (
 from project.extension_analysis import concentration
 from project.paths import EXTENSION_TABLES, ROOT
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("table_robustness")
 TABLES = EXTENSION_TABLES / "04_robust_framework"
-BOOTSTRAP_DRAWS = 499
-BLOCK_MONTHS = 12
-SEED = 4576
+BOOTSTRAP_DRAWS = SETTINGS["bootstrap_draws"]
+BLOCK_MONTHS = SETTINGS["block_months"]
+SEED = SETTINGS["seed"]
 QUARTILE_NAMES = ["S1", "S2", "S3", "S4"]
 NON_CARRY_ASSETS = [
     "Q1",

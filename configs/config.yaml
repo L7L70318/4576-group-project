@@ -11,7 +11,7 @@ sample:
   active_sample: paper
 data_preparation:
   max_quote_age_days: 7
-  primary_notice_policy: appendix_conventions
+  primary_notice_policy: vendor_fnd_then_appendix_fallback
 universe:
   agriculture: [Barley, Cocoa, Coffee, Corn, Cotton, Lumber, Oats, Orange juice, Rough rice, Soybeans, Soybean meal, Soybean oil, Sugar, Wheat]
   energy: [Crude oil, Heating oil, Natural gas, Propane, RBOB gasoline, Unleaded gasoline]
@@ -22,18 +22,9 @@ factors:
   momentum_leg_size: 5
   momentum_lookback_months: 6
 estimation:
-  gmm_weighting: identity
+  gmm_weighting: two_step_identity_then_bartlett_hac
   hac_lag_selection: newey_west_1994
-  bootstrap_iterations: 10000
-extension:
-  rolling_windows_months: [120, 180]
-  rolling_step_months: 12
-  block_length_months: 12
-  local_bootstrap_draws: 199
-  main_bootstrap_draws: 499
-  break_bootstrap_draws: 999
-  vix_primary_threshold: paper_sample_median
-  robust_carry_test_assets: full_slope_quartiles
+  # Final study-specific lag, draw and seed settings are in final_studies.yaml.
 paths:
   raw: data/raw
   interim: data/interim

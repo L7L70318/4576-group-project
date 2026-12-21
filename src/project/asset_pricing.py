@@ -903,6 +903,7 @@ def build_asset_pricing_replication(folder=None) -> dict[str, pd.DataFrame]:
     panel = apply_paper_windows(panel)
     assets, factors, weights = construct_baseline_returns(panel)
     assets.to_csv(exploration_output / "monthly_test_asset_returns.csv")
+    assets.to_csv(output / "monthly_test_asset_returns.csv")
     factors.to_csv(output / "monthly_factor_returns.csv")
     factor_summary_table(factors).to_csv(
         output / "three_factor_summary_statistics.csv", index=False

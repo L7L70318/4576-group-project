@@ -1,0 +1,13 @@
+case,metric,variable,block_start,block_end,block_length,adf_lags,adf_stat,p_value,interpretation
+baseline,share_ar_innovation,m,2010-06-30,2025-12-31,187,6,-5.324210394330756,4.877535767371572e-06,longest contiguous block diagnostic; no compressed gaps
+baseline,share_ar_innovation,s,2000-01-31,2013-09-30,165,6,-5.769830036177175,5.424787437519133e-07,longest contiguous block diagnostic; no compressed gaps
+baseline,working_t_ar_innovation,m,2010-06-30,2025-12-31,187,6,-5.324210394330756,4.877535767371572e-06,longest contiguous block diagnostic; no compressed gaps
+baseline,working_t_ar_innovation,s,2000-01-31,2013-09-30,165,6,-4.0714203544944825,0.0010794089150051465,longest contiguous block diagnostic; no compressed gaps
+baseline,share_first_difference,m,2010-06-30,2025-12-31,187,6,-5.324210394330756,4.877535767371572e-06,longest contiguous block diagnostic; no compressed gaps
+baseline,share_first_difference,s,2000-01-31,2013-09-30,165,6,-6.525368629395108,1.017785716595934e-08,longest contiguous block diagnostic; no compressed gaps
+release_buffer_7d,share_ar_innovation,m,2010-06-30,2025-12-31,187,6,-5.324210394330756,4.877535767371572e-06,longest contiguous block diagnostic; no compressed gaps
+release_buffer_7d,share_ar_innovation,s,2000-01-31,2013-09-30,165,6,-5.553762225899487,1.5980124933432776e-06,longest contiguous block diagnostic; no compressed gaps
+release_buffer_7d,working_t_ar_innovation,m,2010-06-30,2025-12-31,187,6,-5.324210394330756,4.877535767371572e-06,longest contiguous block diagnostic; no compressed gaps
+release_buffer_7d,working_t_ar_innovation,s,2000-01-31,2013-09-30,165,6,-3.920261231609062,0.0018906935269176232,longest contiguous block diagnostic; no compressed gaps
+release_buffer_7d,share_first_difference,m,2010-06-30,2025-12-31,187,6,-5.324210394330756,4.877535767371572e-06,longest contiguous block diagnostic; no compressed gaps
+release_buffer_7d,share_first_difference,s,2000-01-31,2013-09-30,165,6,-6.358098514828084,2.5135209047832255e-08,longest contiguous block diagnostic; no compressed gaps

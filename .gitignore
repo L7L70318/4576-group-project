@@ -27,3 +27,11 @@ dist/
 /Project_Ideas.txt
 # Author data is a local benchmark, not redistributable source code
 /FuturesReturn_to_post.xls
+
+# Locally rebuilt detailed inputs, quotes, positions and per-contract histories.
+results/extension/**/*.parquet
+results/extension/**/source_snapshot/
+results/extension/tables/07_slope_screen/safe_curve_strategy_returns.csv
+results/extension/tables/07_slope_screen/basis_momentum_signals.csv
+results/extension/tables/07_slope_screen/basis_momentum_memberships.csv
+.DS_Store

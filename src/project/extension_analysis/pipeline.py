@@ -1,29 +1,26 @@
-"""Ordered entry point for the complete model-stability extension."""
+"""Ordered, single-pass final research pipeline."""
+from importlib import import_module
 
-from . import (
-    concentration,
-    decomposition,
-    portfolio_audit,
-    robust_framework,
-    size_calibration,
-    stability,
-    table_robustness,
-    vix_states,
-)
+import yaml
+
+from project.paths import ROOT
 
 
-def run_extension():
-    """Rebuild all reported extension tables and figures in dependency order."""
-    stages = [
-        ("1/8 rolling stability and break tests", stability.main),
-        ("2/8 P1/P2 source decomposition", decomposition.main),
-        ("3/8 P1/P2 construction audit", portfolio_audit.main),
-        ("4/8 concentration mechanism", concentration.main),
-        ("5/8 finite-sample size calibration", size_calibration.main),
-        ("6/8 robust testing framework", robust_framework.main),
-        ("7/8 paper-table robustness", table_robustness.main),
-        ("8/8 VIX-state robustness", vix_states.main),
-    ]
-    for label, stage in stages:
-        print(f"\n[extension] {label}")
-        stage()
+def run_extension(study=None):
+    with (ROOT / "configs/final_studies.yaml").open(encoding="utf-8") as stream:
+        groups = yaml.safe_load(stream)["stages"]
+    if study is not None:
+        groups = {study: groups[study]}
+    completed = set()
+    for group, stages in groups.items():
+        for stage in stages:
+            if stage in completed:
+                raise ValueError(f"Duplicate research stage: {stage}")
+            module, entry = stage.rsplit(".", 1)
+            print(f"[{group}] {module}", flush=True)
+            function = getattr(import_module("project." + module), entry)
+            if module.startswith("positioning_studies.extension1_"):
+                function([])
+            else:
+                function()
+            completed.add(stage)

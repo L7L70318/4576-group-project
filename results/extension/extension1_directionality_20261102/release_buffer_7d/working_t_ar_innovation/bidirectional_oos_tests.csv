@@ -1,0 +1,7 @@
+direction,nobs,start,end,r2_oos_percent,cw_t,cw_p_one_sided,benchmark,hac_lags,lag_order,case,metric
+forward,238,2005-02-28,2025-09-30,1.8515514430751612,1.5615644775126654,0.05919531163205248,own_ar1,6,1,release_buffer_7d,working_t_ar_innovation
+reverse,238,2005-02-28,2025-09-30,-0.8044621274502006,-1.5386681415257373,0.938057333123943,own_ar1,6,1,release_buffer_7d,working_t_ar_innovation
+forward,228,2005-04-30,2025-09-30,1.9756129783116472,1.4566935010224755,0.0726005022758357,own_ar3,6,3,release_buffer_7d,working_t_ar_innovation
+reverse,228,2005-04-30,2025-09-30,-7.21560808469397,-0.4925751378942855,0.6888435906301519,own_ar3,6,3,release_buffer_7d,working_t_ar_innovation
+forward,213,2005-07-31,2025-09-30,1.2549477424317335,1.1527761641893295,0.1245011351269249,own_ar6,6,6,release_buffer_7d,working_t_ar_innovation
+reverse,213,2005-07-31,2025-09-30,-9.786053354427192,-0.23589216734714968,0.593241826842175,own_ar6,6,6,release_buffer_7d,working_t_ar_innovation

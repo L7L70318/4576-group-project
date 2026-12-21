@@ -1,0 +1,13 @@
+{
+  "construction": "paper commodity starts/early exits preserved; common 2011-09 endpoint extended to 2025-12",
+  "paper_sample_unchanged_at_tolerance": 1e-12,
+  "candidate_months": 431,
+  "complete_months": 421,
+  "missing_months": 10,
+  "start": "1990-02-28",
+  "end": "2025-12-31",
+  "train_months": 280,
+  "train_end": "2014-02-28",
+  "holdout_months": 141,
+  "holdout_start": "2014-03-31"
+}

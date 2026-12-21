@@ -7,7 +7,7 @@ from .paths import ROOT, ensure_directories
 from .portfolios import make_portfolios
 
 
-def prepare_data(download=False):
+def prepare_data(download=False, require_positioning=True):
     ensure_directories()
     if download:
         conn=connect_wrds()
@@ -17,6 +17,13 @@ def prepare_data(download=False):
         finally:
             conn.close()
         download_public(1986,2025)
+    if require_positioning:
+        cftc = ROOT / "data/raw/auxiliary/cftc"
+        missing = [year for year in range(1986, 2026) if not (cftc / f"{year}.csv").is_file()]
+        if missing:
+            raise FileNotFoundError(f"Missing annual CFTC futures-only snapshots in {cftc}: {missing}")
+    if not (ROOT / "data/raw/auxiliary/vix.csv").is_file():
+        raise FileNotFoundError("Missing data/raw/auxiliary/vix.csv; run online data preparation.")
     p=build_dataset()
     f,w=make_portfolios(p)
     f.to_parquet(ROOT/'data/processed/portfolios.parquet')

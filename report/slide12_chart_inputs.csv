@@ -1,0 +1,15 @@
+figure,chart_part,sheet_cell,series,category,workbook_numeric_value,chart_cached_value,units,pptx_sha256
+8,ppt/charts/chart13.xml,B2,Commodity volatility,CARRY,-0.08,-0.08,percent/month per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+8,ppt/charts/chart13.xml,B3,Commodity volatility,Short position,0.13,0.13,percent/month per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+8,ppt/charts/chart13.xml,B4,Commodity volatility,Long position,-0.83,-0.83,percent/month per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+8,ppt/charts/chart13.xml,B5,Commodity volatility,Basis-momentum,-0.6899999999999999,-0.69,percent/month per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+8,ppt/charts/chart13.xml,C2,Equity volatility,CARRY,-0.82,-0.82,percent/month per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+8,ppt/charts/chart13.xml,C3,Equity volatility,Short position,0.23,0.23,percent/month per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+8,ppt/charts/chart13.xml,C4,Equity volatility,Long position,-0.84,-0.84,percent/month per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+8,ppt/charts/chart13.xml,C5,Equity volatility,Basis-momentum,-0.6,-0.6,percent/month per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+9,ppt/charts/chart14.xml,B2,"Ours, 1975–2011",Aggregate variance,-8.300000000000001,-8.3000000000000007,percent/year per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+9,ppt/charts/chart14.xml,B3,"Ours, 1975–2011",Average variance,-8.5,-8.5,percent/year per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+9,ppt/charts/chart14.xml,C2,"Ours, 1975–2025",Aggregate variance,-6.9,-6.9,percent/year per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+9,ppt/charts/chart14.xml,C3,"Ours, 1975–2025",Average variance,-7.6,-7.6,percent/year per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+9,ppt/charts/chart14.xml,D2,Boons and Porras Prado,Aggregate variance,-9.58,-9.58,percent/year per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7
+9,ppt/charts/chart14.xml,D3,Boons and Porras Prado,Average variance,-7.67,-7.67,percent/year per SD,acd532a22f0a8dfd8151d4519f7ef797813ade0751dcd724e28c5712f4756bb7

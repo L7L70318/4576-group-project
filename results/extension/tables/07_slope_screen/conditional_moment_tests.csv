@@ -1,0 +1,10 @@
+state,test,statistic_type,observations,nw_lags,statistic,degrees_freedom,pvalue,estimate_bp,hac_standard_error_bp
+backwardation_fraction,all_12_assets,chi_square,597,5,11.53621560002229,12,0.48360741771334614,,
+backwardation_fraction,P1_P2,chi_square,597,5,0.9580948668077918,2,0.619373105021363,,
+backwardation_fraction,P1_minus_P2_interaction,z,597,5,-0.807650410585762,1,0.41929185816782755,-23.593053732338227,29.211962778830223
+slope_dispersion,all_12_assets,chi_square,597,5,7.405944765241286,12,0.8296634123559724,,
+slope_dispersion,P1_P2,chi_square,597,5,0.1738383747065281,2,0.9167511777287974,,
+slope_dispersion,P1_minus_P2_interaction,z,597,5,0.0017146496355857402,1,0.9986319081989502,0.03531670728646959,20.59704009117004
+negative_slope_gap,all_12_assets,chi_square,597,5,13.5564154665483,12,0.32992638791472234,,
+negative_slope_gap,P1_P2,chi_square,597,5,2.7688364081904693,2,0.2504694795271077,,
+negative_slope_gap,P1_minus_P2_interaction,z,597,5,-0.8727429719711239,1,0.3828031896318922,-27.780336395177976,31.8310628528294

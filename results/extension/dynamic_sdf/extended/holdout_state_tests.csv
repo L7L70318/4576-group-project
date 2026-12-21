@@ -1,0 +1,5 @@
+model,step,test,statistic,df,pvalue,moment_covariance_rank,moment_covariance_condition,caveat
+constant,one_step_identity,fixed_training_parameter_high_low_state_moments,22.68761359093465,24,0.5382960388212705,24,1166.6872711018848,does not include training coefficient uncertainty
+dynamic,one_step_identity,fixed_training_parameter_high_low_state_moments,32.806423538992675,24,0.10822423917433059,24,1447.0405055054996,does not include training coefficient uncertainty
+constant,two_step_hac,fixed_training_parameter_high_low_state_moments,22.88324186257249,24,0.526699249667054,24,1276.3016682543494,does not include training coefficient uncertainty
+dynamic,two_step_hac,fixed_training_parameter_high_low_state_moments,29.798333151894262,24,0.19152588979958607,24,1440.051494049299,does not include training coefficient uncertainty

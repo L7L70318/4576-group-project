@@ -1,0 +1,17 @@
+{
+  "train_months": 280,
+  "holdout_months": 141,
+  "factor_means_train": {
+    "AVG": 0.0030736662199120544,
+    "CARRY": 0.011716867866852426,
+    "CMOM": 0.011150073700418001
+  },
+  "vix_mean_train": 20.107285714285716,
+  "vix_std_train_ddof0": 7.7295684912693865,
+  "vix_median_train": 18.48,
+  "train_high_months": 140,
+  "train_low_months": 140,
+  "holdout_high_months": 49,
+  "holdout_low_months": 92,
+  "headline_nw_lags": 3
+}

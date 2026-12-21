@@ -15,11 +15,14 @@ from project.asset_pricing import (
 )
 from project.paths import EXTENSION_FIGURES, EXTENSION_TABLES, ROOT
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("portfolio_audit")
 TABLES = EXTENSION_TABLES / "02_source"
 FIGURES = EXTENSION_FIGURES / "02_source"
 REDUCED_ASSETS = [asset for asset in TEST_ASSETS if asset not in {"P1", "P2"}]
-ROLLING_WINDOWS = [120, 180]
-ROLLING_STEP = 12
+ROLLING_WINDOWS = SETTINGS["rolling_windows"]
+ROLLING_STEP = SETTINGS["rolling_step"]
 
 
 def extended_inputs():

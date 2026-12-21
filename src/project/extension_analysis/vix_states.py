@@ -10,10 +10,13 @@ from project.asset_pricing import FACTORS, estimate_gmm
 from project.extension_analysis import table_robustness
 from project.paths import EXTENSION_TABLES, ROOT
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("vix_states")
 TABLES = EXTENSION_TABLES / "05_vix_robustness"
-BOOTSTRAP_DRAWS = 499
-BLOCK_MONTHS = 12
-SEED = 4576
+BOOTSTRAP_DRAWS = SETTINGS["bootstrap_draws"]
+BLOCK_MONTHS = SETTINGS["block_months"]
+SEED = SETTINGS["seed"]
 
 
 def vix_series():

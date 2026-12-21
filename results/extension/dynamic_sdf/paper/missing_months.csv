@@ -1,0 +1,10 @@
+formation_month,return_month,assets_row_present,factors_row_present,vix_month_present,missing_asset_count,missing_factor_count,complete_case,missing_assets,missing_factors,missing_vix
+1993-09-30,1993-10-31,True,True,True,1,0,False,P2,,False
+1997-08-31,1997-09-30,True,True,True,3,2,False,P3|Q1|Metal,AVG|CMOM,False
+1999-11-30,1999-12-31,True,True,True,3,2,False,P4|Q4|Livestock,AVG|CARRY,False
+2002-10-31,2002-11-30,True,True,True,3,1,False,P3|Q2|Metal,AVG,False
+2003-10-31,2003-11-30,True,True,True,3,2,False,P1|Q3|Agriculture,AVG|CARRY,False
+2008-03-31,2008-04-30,True,True,True,3,3,False,P1|Q5|Metal,AVG|CARRY|CMOM,False
+2008-06-30,2008-07-31,True,True,True,3,2,False,P2|Q3|Agriculture,AVG|CARRY,False
+2009-11-30,2009-12-31,True,True,True,1,0,False,P2,,False
+2010-04-30,2010-05-31,True,True,True,5,2,False,P3|Q2|Q5|Agriculture|Metal,AVG|CMOM,False

@@ -5,6 +5,25 @@ Sources of Risk Underlying the Cross Section of Commodity Returns.” The projec
 first reconstructs the paper's AVG, CARRY, and CMOM model, then studies why its
 rolling cross-sectional pricing tests become unstable in some periods.
 
+[项目总报告 · 数据、复现、扩展与代码入口](report/project_overview.md)
+
+## Final submission
+
+The [final research report](report/final_report_materials.md) covers the original H4 and H5 tests and the subsequent team investigations. The [integration record](report/final_integration.md) lists the verification results and remaining source-data limitations.
+
+Use Python 3.10–3.13 and install with `python -m pip install -e ".[dev]"`. From the repository root:
+
+| Command | Inputs and scope |
+|---|---|
+| `python run_all.py` | Online data acquisition with authorized WRDS access, public auxiliary data, replication and all configured extension stages. |
+| `python run_all.py --offline` | Full rebuild beginning with cached WRDS daily contract partitions and metadata, equity indices, raw daily VIX and all 40 CFTC annual CSVs for 1986–2025. |
+| `python run_all.py --offline --data-only` | Rebuild the processed inputs from the raw cache. |
+| `python run_all.py --offline --results-only` | Reuse processed data, then run replication and every extension. Weekly feedback and IMPACT still need the daily WRDS partitions. |
+| `python run_all.py --study h4` | Rebuild original predictive speculation from prepared commodity/CFTC inputs. Other group names appear in `--help`. H5 requires replication factor and test-asset tables. The carry group uses robust diagnostics and replication outputs; the positioning group uses H4 portfolios. |
+| `python -m pytest -q` | Construction, timing and archived-result acceptance checks. Use the prepared cache for integration tests. |
+
+Run order and estimator settings are in `configs/final_studies.yaml`; the two original H4 design files are `configs/extension1*.yaml`. Results use `results/replication/` and `results/extension/`. A full rebuild writes into those locations; use a fresh worktree for an independent replication. The optional author overlap benchmark requires the separately supplied author workbook. The final presentation workbook values for commodity volatility are recorded as documentary evidence under `report/`.
+
 ## Team
 
 | Name | UNI |
@@ -39,6 +58,9 @@ The extension follows one connected sequence:
    S1–S4 while leaving AVG, CARRY, CMOM, Q1–Q5, and sector portfolios unchanged.
 5. Use high/low VIX states as a final robustness check, without adding VIX to the
    SDF or presuming a VIX-dependent mechanism.
+6. Compare ordinary HAC weights with diagonal, PCA, and HHI-informed PCA
+   covariance shrinkage, including a chronological holdout and paired block
+   bootstrap.
 
 ## Main findings
 
@@ -137,6 +159,7 @@ under `src/project/`; reported results never depend on notebooks.
 | Robust simultaneous tests | `results/extension/tables/04_robust_framework/robust_framework_simultaneous_tests.csv` |
 | Paper-table robustness | `results/extension/tables/04_robust_framework/table3_model_fit_and_tests.csv` |
 | VIX-state robustness | `results/extension/tables/05_vix_robustness/vix_state_j_tests.csv` |
+| HHI-informed GMM shrinkage | `results/extension/tables/06_hhi_shrinkage/chronological_holdout.csv` |
 
 See `results/extension/README.md` for the complete extension interpretation and
 `report/replication_map.csv` for the paper-result mapping.

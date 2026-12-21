@@ -1,0 +1,63 @@
+{
+  "started_utc": "2026-12-21T22:01:00.069800+00:00",
+  "status": "complete",
+  "settings": {
+    "start": "2000-01-31",
+    "end": "2025-12-31",
+    "position_history_start": "1995-01-31",
+    "ar_min_observations": 36,
+    "max_report_age_days": 35,
+    "portfolio_leg_size": 5,
+    "oos_min_observations": 60,
+    "oos_start": "2005-01-31",
+    "post_paper_start": "2011-10-31",
+    "hac_lags": [
+      3,
+      6,
+      12
+    ],
+    "primary_hac_lags": 6,
+    "release_buffers_days": [
+      0,
+      7
+    ],
+    "allow_same_day_release": false,
+    "unresolved_formation_months": [
+      "2013-10-31"
+    ]
+  },
+  "sources": {
+    "normal_schedule": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+    "special_announcements": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm",
+    "shutdown_2013": "https://www.cftc.gov/PressRoom/PressReleases/6745-13",
+    "shutdown_2019": "https://www.cftc.gov/PressRoom/PressReleases/7864-19",
+    "shutdown_2025": "https://www.cftc.gov/PressRoom/PressReleases/9147-25",
+    "clark_west": "https://www.kansascityfed.org/documents/5368/pdf-RWP05-05.pdf"
+  },
+  "inputs": {
+    "data/processed/commodity_monthly.parquet": {
+      "sha256": "c3cfe94777dd4510a1e9eeb66a21a911804d698fa7f05c179429fc18504ad616",
+      "bytes": 991840
+    },
+    "data/processed/cftc_legacy_weekly.parquet": {
+      "sha256": "02758bafa1f64190dffdd8dd82c8cbe8537781bad4fc6fb65f57d9a0069a55c8",
+      "bytes": 5387394
+    },
+    "configs/cftc_map.csv": {
+      "sha256": "bda0a7efdf2761dd5210a7d6dd7c9c9e60185bfb1fa3c0f207fce6860c0eb36c",
+      "bytes": 299
+    },
+    "configs/extension1.yaml": {
+      "sha256": "6c00f7e58da820ae461552ccf02f49ee467d5e9ba5aa76f8c217acd6a3c14527",
+      "bytes": 621
+    }
+  },
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0",
+    "pyarrow": "25.0.1"
+  },
+  "finished_utc": "2026-12-21T22:01:08.695763+00:00"
+}

@@ -33,3 +33,11 @@ def ensure_directories():
     """Create ignored data/output folders in a fresh clone."""
     for directory in GENERATED_DIRS:
         (ROOT / directory).mkdir(parents=True, exist_ok=True)
+
+
+def study_settings(name):
+    """Load the frozen numerical settings for a final-submission study."""
+    import yaml
+
+    with (ROOT / "configs/final_studies.yaml").open(encoding="utf-8") as stream:
+        return yaml.safe_load(stream)["settings"][name]

@@ -28,7 +28,14 @@ def main():
     parser.add_argument(
         "--offline", action="store_true", help="Reuse cached raw data without network access"
     )
+    parser.add_argument("--study", choices=["h4", "h5", "robust", "carry", "positioning",
+                                           "basis_momentum", "hedging_pressure"],
+                        help="Run one extension group against its prepared inputs")
     args = parser.parse_args()
+    if args.study and (args.replication_only or args.data_only or args.setup):
+        parser.error("--study is for prepared extension results")
+    if args.study:
+        args.extension_only = True
     sys.path.insert(0, str(ROOT / "src"))
     from project.paths import ensure_directories
 
@@ -44,13 +51,15 @@ def main():
     if not args.results_only and not args.extension_only:
         from project.preparation import prepare_data
 
-        prepare_data(download=not args.offline)
-    from project.models import extend, replicate
+        prepare_data(download=not args.offline, require_positioning=not args.replication_only)
+    from project.models import replicate
 
     if not args.extension_only:
         replicate()
     if not args.replication_only:
-        extend()
+        from project.extension_analysis.pipeline import run_extension
+
+        run_extension(args.study)
 
 
 if __name__ == "__main__":

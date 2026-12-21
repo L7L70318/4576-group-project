@@ -1,0 +1,8 @@
+stage,months,start,end
+asset_source,464,1973-02-28,2011-09-30
+factor_source,464,1973-02-28,2011-09-30
+vix_monthly_source,443,1990-01-31,2026-11-30
+candidate_overlap_calendar,260,1990-02-28,2011-09-30
+complete_aligned,251,1990-02-28,2011-09-30
+proposed_train,167,1990-02-28,2004-05-31
+proposed_holdout,84,2004-06-30,2011-09-30

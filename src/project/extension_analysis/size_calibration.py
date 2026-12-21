@@ -11,14 +11,17 @@ from project.asset_pricing import FACTORS, TEST_ASSETS, estimate_gmm
 from project.extension_analysis import concentration
 from project.paths import EXTENSION_FIGURES, EXTENSION_TABLES
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("size_calibration")
 STABILITY_TABLES = EXTENSION_TABLES / "01_instability"
 TABLES = EXTENSION_TABLES / "03_mechanism"
 FIGURES = EXTENSION_FIGURES / "03_mechanism"
-SEED = 4576
-BOOTSTRAP_DRAWS = 499
-MONTE_CARLO_DRAWS = 499
-ROLLING_BOOTSTRAP_DRAWS = 199
-BLOCK_LENGTHS = [12, 24]
+SEED = SETTINGS["seed"]
+BOOTSTRAP_DRAWS = SETTINGS["bootstrap_draws"]
+MONTE_CARLO_DRAWS = SETTINGS["monte_carlo_draws"]
+ROLLING_BOOTSTRAP_DRAWS = SETTINGS["rolling_bootstrap_draws"]
+BLOCK_LENGTHS = SETTINGS["block_lengths"]
 REDUCED_ASSETS = [asset for asset in TEST_ASSETS if asset not in {"P1", "P2"}]
 MODELS = {
     "all_12_assets": TEST_ASSETS,

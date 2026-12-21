@@ -1,0 +1,147 @@
+# Group order is the full rebuild dependency order. H4 calendars are in extension1*.yaml.
+stages:
+  h4:
+  - extension1.run_extension1
+  h5:
+  - dynamic_sdf.pipeline.main
+  robust:
+  - extension_analysis.stability.main
+  - extension_analysis.decomposition.main
+  - extension_analysis.portfolio_audit.main
+  - extension_analysis.concentration.main
+  - extension_analysis.size_calibration.main
+  - extension_analysis.robust_framework.main
+  - extension_analysis.table_robustness.main
+  - extension_analysis.vix_states.main
+  carry:
+  - extension_analysis.hhi_shrinkage.main
+  - extension_analysis.slope_screen.main
+  - extension_analysis.maturity_phase1.main
+  - extension_analysis.seasonality_phase1.main
+  - extension_analysis.seasonality_factorial.main
+  - extension_analysis.seasonal_carry_models.main
+  positioning:
+  - extension1_directionality.run_directionality
+  - positioning_studies.extension1_time_stability.main
+  - positioning_studies.extension1_trend_chasing.main
+  - positioning_studies.extension1_paper_mechanism.main
+  - positioning_studies.extension1_weekly_positioning.main
+  - positioning_studies.extension1_weekly_price_feedback.main
+  - positioning_studies.extension3_positioning_factor.main
+  - positioning_studies.extension4_sp_factor.main
+  - positioning_studies.extension5_liquidity.main
+  basis_momentum:
+  - extension_analysis.basis_momentum.main
+  hedging_pressure:
+  - extension_analysis.positioning_factor.main
+settings:
+  bootstrap:
+    block_lengths:
+    - 6
+    - 12
+    n_draws: 2000
+    seed: 4576
+  fit:
+    hac_lags:
+    - 0
+    - 3
+    - 6
+    - 12
+    headline_lag: 3
+  basis_momentum:
+    bootstrap_draws: 999
+    block_months: 12
+    seed: 4576
+    specifications:
+    - - bm12_k5
+      - 12
+      - 5
+    - - bm12_k3
+      - 12
+      - 3
+    - - bm6_k5
+      - 6
+      - 5
+  concentration:
+    rolling_windows:
+    - 120
+    - 180
+    rolling_step: 12
+  hhi_shrinkage:
+    lambdas:
+    - 0.25
+    - 0.5
+    - 0.75
+    pca_components: 3
+    rolling_windows:
+    - 120
+    - 180
+    rolling_step: 12
+    bootstrap_draws: 199
+    bootstrap_block: 12
+    simultaneous_draws: 499
+    power_draws: 499
+    seed: 4576
+  portfolio_audit:
+    rolling_windows:
+    - 120
+    - 180
+    rolling_step: 12
+  positioning_factor:
+    report_lag: 2
+    leg_size: 5
+    specifications:
+    - - hp12_lag2
+      - 12
+      - 2
+    - - hp1_lag2
+      - 1
+      - 2
+    - - hp12_lag3
+      - 12
+      - 3
+  robust_framework:
+    seed: 4675
+    local_draws: 199
+    simultaneous_draws: 499
+    power_draws: 499
+    block_months: 12
+  size_calibration:
+    seed: 4576
+    bootstrap_draws: 499
+    monte_carlo_draws: 499
+    rolling_bootstrap_draws: 199
+    block_lengths:
+    - 12
+    - 24
+  stability:
+    rolling_windows:
+    - 120
+    - 180
+    rolling_step: 12
+    nw_lags: 3
+    break_trim: 0.15
+    break_grid_step: 12
+    bootstrap_draws: 999
+    bootstrap_block: 12
+    max_breaks: 3
+    min_segment: 60
+    seed: 4576
+  table_robustness:
+    bootstrap_draws: 499
+    block_months: 12
+    seed: 4576
+  vix_states:
+    bootstrap_draws: 499
+    block_months: 12
+    seed: 4576
+  extension1_time_stability:
+    hac: 6
+  extension1_weekly_price_feedback:
+    signal_week: 2
+    horizons:
+    - 1
+    - 2
+    - 4
+  extension4_sp_factor:
+    min_reports: 45

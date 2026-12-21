@@ -19,6 +19,13 @@ mispricing or fragile test assets and finite-sample inference.
 5. **Check VIX states.** Re-estimate the unchanged three-factor SDF separately
    in high- and low-VIX months; VIX is a state robustness check, not a new SDF
    factor.
+6. **Regularize the GMM weight.** Use formation-date HHI as a pricing-moment
+   variance signal inside an HHI--PCA covariance target, and compare it with
+   ordinary HAC, diagonal shrinkage, and PCA shrinkage in rolling and
+   chronological holdout samples.
+7. **Screen economic alternatives.** Test commodity-level slope curvature,
+   formation-date slope states, and a safe-contract basis-momentum factor
+   before committing to a larger conditional-SDF extension.
 
 ## Main findings
 
@@ -44,6 +51,22 @@ mispricing or fragile test assets and finite-sample inference.
 - VIX-state conclusions are threshold-sensitive for the original assets. The
   full-slope assets are not rejected in either state under any reported sample
   or cutoff, so the exercise does not establish a separate VIX-dependent SDF.
+- HHI strongly predicts pricing-moment variance and HHI--PCA shrinkage greatly
+  improves covariance conditioning, but it does not reliably outperform plain
+  PCA out of sample. Its paired block-bootstrap RMSE gain over PCA has a median
+  of only 0.16 bp and a 95% interval of [-7.60, 8.87] bp.
+- In 499-draw simultaneous HHI--PCA inference, the 120-month maximum does not
+  reject, but rejection count and longest run do. At 180 months, the maximum
+  and rejection count reject while longest run does not. The pre-identified
+  2003--2014 region rejects at both lengths, so weighting changes which global
+  statistic detects instability but does not remove the P1/P2 episode.
+- Injected P1/P2 pricing-error calibration shows that HHI--PCA retains 66.7%
+  and 87.0% power against opposite-sign 100 bp monthly errors at 120 and 180
+  months. Its behavior is therefore not explained by uniformly low power.
+- The short economic screen finds no slope-curvature or slope-state signal for
+  the P1--P2 pricing-moment difference. Safe-contract basis momentum has a
+  large three-factor spanning alpha, but only modestly narrows the 2003--2014
+  P1--P2 error gap and does not eliminate P2's positive pricing error.
 
 The defensible conclusion is not that the original model is uniformly valid.
 Rather, its strongest rolling failures are amplified by concentrated test
@@ -67,6 +90,12 @@ assessment.
 | Are full-slope results caused by low power? | `tables/04_robust_framework/robust_framework_power_calibration.csv` |
 | Are paper-style tables robust to S1–S4? | `tables/04_robust_framework/table3_model_fit_and_tests.csv` |
 | Do high- and low-VIX states reject? | `tables/05_vix_robustness/vix_state_j_tests.csv` |
+| Does HHI improve covariance shrinkage? | `tables/06_hhi_shrinkage/chronological_holdout.csv` |
+| Is the HHI gain over PCA reliable? | `tables/06_hhi_shrinkage/holdout_block_bootstrap_summary.csv` |
+| Does HHI--PCA reject globally? | `tables/06_hhi_shrinkage/simultaneous_bootstrap_tests.csv` |
+| Is the slope relation nonlinear? | `tables/07_slope_screen/nonlinearity_tests.csv` |
+| Do slope states explain P1 versus P2? | `tables/07_slope_screen/conditional_moment_tests.csv` |
+| Does basis momentum add independent information? | `tables/07_slope_screen/basis_momentum_model_comparison.csv` |
 
 All monetary pricing errors are monthly unless explicitly annualized. Bootstrap
 p-values use null-imposing circular calendar blocks; exact draw counts and

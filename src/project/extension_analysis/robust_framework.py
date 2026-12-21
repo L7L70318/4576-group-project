@@ -11,15 +11,18 @@ from project.asset_pricing import FACTORS, TEST_ASSETS, estimate_gmm
 from project.extension_analysis import concentration
 from project.paths import EXTENSION_FIGURES, EXTENSION_TABLES
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("robust_framework")
 STABILITY_TABLES = EXTENSION_TABLES / "01_instability"
 MECHANISM_TABLES = EXTENSION_TABLES / "03_mechanism"
 TABLES = EXTENSION_TABLES / "04_robust_framework"
 FIGURES = EXTENSION_FIGURES / "04_robust_framework"
-SEED = 4675
-LOCAL_DRAWS = 199
-SIMULTANEOUS_DRAWS = 499
-POWER_DRAWS = 499
-BLOCK_MONTHS = 12
+SEED = SETTINGS["seed"]
+LOCAL_DRAWS = SETTINGS["local_draws"]
+SIMULTANEOUS_DRAWS = SETTINGS["simultaneous_draws"]
+POWER_DRAWS = SETTINGS["power_draws"]
+BLOCK_MONTHS = SETTINGS["block_months"]
 QUARTILE_ASSETS = ["S1", "S2", "S3", "S4"]
 NON_CARRY_ASSETS = [
     "Q1",

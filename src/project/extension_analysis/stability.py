@@ -19,18 +19,21 @@ from project.asset_pricing import (
 )
 from project.paths import EXTENSION_FIGURES, EXTENSION_TABLES, ROOT
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("stability")
 TABLES = EXTENSION_TABLES / "01_instability"
 FIGURES = EXTENSION_FIGURES / "01_instability"
-ROLLING_WINDOWS = [120, 180]
-ROLLING_STEP = 12
-NW_LAGS = 3
-BREAK_TRIM = 0.15
-BREAK_GRID_STEP = 12
-BOOTSTRAP_DRAWS = 999
-BOOTSTRAP_BLOCK = 12
-MAX_BREAKS = 3
-MIN_SEGMENT = 60
-SEED = 4576
+ROLLING_WINDOWS = SETTINGS["rolling_windows"]
+ROLLING_STEP = SETTINGS["rolling_step"]
+NW_LAGS = SETTINGS["nw_lags"]
+BREAK_TRIM = SETTINGS["break_trim"]
+BREAK_GRID_STEP = SETTINGS["break_grid_step"]
+BOOTSTRAP_DRAWS = SETTINGS["bootstrap_draws"]
+BOOTSTRAP_BLOCK = SETTINGS["bootstrap_block"]
+MAX_BREAKS = SETTINGS["max_breaks"]
+MIN_SEGMENT = SETTINGS["min_segment"]
+SEED = SETTINGS["seed"]
 
 
 def extended_common_sample() -> pd.DataFrame:

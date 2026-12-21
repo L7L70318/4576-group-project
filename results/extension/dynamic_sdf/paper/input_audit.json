@@ -1,0 +1,18 @@
+{
+  "return_definition": "same-futures-contract month-end price return; portfolio weighted sum",
+  "return_units": "decimal (0.01 = 1%)",
+  "asset_path": "processing_exploration/results/asset_pricing/monthly_test_asset_returns.csv",
+  "factor_path": "results/replication/tables/asset_pricing/monthly_factor_returns.csv",
+  "vix_daily_path": "data/raw/auxiliary/vix.csv",
+  "vix_monthly_path": "data/interim/h5_vix_monthly.csv",
+  "vix_source_url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+  "vix_daily_sha256": "7e647d50a872b4aa64deaef1dfd17b0e1e3b88887cedc4c1fa861d242ecb7383",
+  "vix_daily_rows": 9311,
+  "candidate_calendar_months": 260,
+  "complete_aligned_months": 251,
+  "months_missing_any_asset": 9,
+  "months_missing_any_factor": 7,
+  "months_missing_lagged_vix": 0,
+  "common_mask_rule": "all 12 assets + AVG/CARRY/CMOM + prior-calendar-month VIX",
+  "vix_alignment_rule": "last observed trading day in formation month mapped to next calendar return month"
+}

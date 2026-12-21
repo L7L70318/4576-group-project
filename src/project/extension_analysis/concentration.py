@@ -18,10 +18,13 @@ from project.asset_pricing import (
 )
 from project.paths import EXTENSION_FIGURES, EXTENSION_TABLES, ROOT
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("concentration")
 TABLES = EXTENSION_TABLES / "03_mechanism"
 FIGURES = EXTENSION_FIGURES / "03_mechanism"
-ROLLING_WINDOWS = [120, 180]
-ROLLING_STEP = 12
+ROLLING_WINDOWS = SETTINGS["rolling_windows"]
+ROLLING_STEP = SETTINGS["rolling_step"]
 PORTFOLIO_MAP = {
     "sector_agriculture": "Agriculture",
     "sector_livestock": "Livestock",

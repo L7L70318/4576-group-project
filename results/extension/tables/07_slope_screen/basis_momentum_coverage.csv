@@ -1,0 +1,2 @@
+safe_curve_pairs,pairs_with_both_next_month_returns,pair_return_coverage,commodity_month_signals_after_12_month_history,factor_months,factor_start,factor_end,mean_signal_commodities_per_factor_month,membership_rows
+15231,15196,0.9977020550193684,14517,609,1975-04-30,2025-12-31,22.472906403940886,6090
