@@ -14,7 +14,7 @@ from project.paths import study_settings
 SETTINGS = study_settings("extension4_sp_factor")
 OUT = ROOT / "results/extension/extension4_sp_factor"
 CASES = {"baseline": 0, "release_buffer_7d": 7}
-WINDOW = pd.Timedelta(weeks=52)
+WINDOW = pd.Timedelta(weeks=SETTINGS["window_weeks"])
 MIN_REPORTS = SETTINGS["min_reports"]
 SPREAD_COLUMN = "noncomm_postions_spread_all"
 
@@ -56,7 +56,7 @@ def form_signal(panel, weekly, delay):
             & reports.usable_date.lt(row.cutoff)
         ]
         last = trailing.report_date.max()
-        if len(trailing) < MIN_REPORTS or row.cutoff-last > pd.Timedelta(days=35):
+        if len(trailing) < MIN_REPORTS or row.cutoff-last > pd.Timedelta(days=SETTINGS["max_age_days"]):
             continue
         signals.append(dict(date=row.date, paper_code=row.paper_code,
                             cutoff=row.cutoff, report_count=len(trailing),

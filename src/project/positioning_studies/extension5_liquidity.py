@@ -8,6 +8,10 @@ from . import extension4_sp_factor as sp
 from project.asset_pricing import FACTORS
 from project.extension1 import calendar_hac_fit, positioning_portfolio, release_calendar
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("extension5_liquidity")
+
 ROOT = sp.ROOT
 OUT = ROOT / "results/extension/extension5_liquidity"
 DAILY = ROOT / "data/raw/wrds_contracts/1969-01-01_2025-12-31"
@@ -45,7 +49,7 @@ def flow_signal(formations, weekly, delay):
             ["paper_code", "usable_date", "report_date", "flow"]],
         by="paper_code", left_on="cutoff", right_on="usable_date", direction="backward",
         allow_exact_matches=False)
-    fresh = (matched.cutoff-matched.report_date).dt.days.between(0, 14)
+    fresh = (matched.cutoff-matched.report_date).dt.days.between(0, SETTINGS["flow_max_age_days"])
     matched = matched.loc[fresh & matched.formation_date.ne(pd.Timestamp("2013-10-31"))].copy()
     matched["score"] = -matched.flow
     assert matched.usable_date.lt(matched.cutoff).all()
@@ -71,9 +75,9 @@ def impact_signal(formations):
             quotes = history.get(row.selected_futcode)
             if quotes is None:
                 continue
-            sample = quotes.loc[quotes.date.gt(row.cutoff-pd.Timedelta(days=60))
+            sample = quotes.loc[quotes.date.gt(row.cutoff-pd.Timedelta(days=SETTINGS["impact_lookback_days"]))
                                 & quotes.date.lt(row.cutoff)]
-            if len(sample) < 20 or row.cutoff-sample.date.max() > pd.Timedelta(days=7):
+            if len(sample) < SETTINGS["impact_min_quotes"] or row.cutoff-sample.date.max() > pd.Timedelta(days=SETTINGS["impact_max_age_days"]):
                 continue
             frames.append(dict(date=row.date, paper_code=row.paper_code, cutoff=row.cutoff,
                                latest_quote=sample.date.max(), days=len(sample),

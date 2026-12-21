@@ -100,3 +100,7 @@ assessment.
 All monetary pricing errors are monthly unless explicitly annualized. Bootstrap
 p-values use null-imposing circular calendar blocks; exact draw counts and
 block lengths are stored in the corresponding tables.
+
+## Final-submission results
+
+The preceding sections document the robust SDF investigation. [Final research materials](../../report/final_report_materials.md) link the complete result sets, including original H4/H5, maturity and seasonal variants, the positioning studies, and the separately authored BM and HP experiments. [Presentation evidence](../../report/slide12_chart_inputs.csv) preserves the plotted commodity-volatility values.

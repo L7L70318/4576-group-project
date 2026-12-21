@@ -1,4 +1,4 @@
-# Group order is the full rebuild dependency order. H4 calendars are in extension1*.yaml.
+# Frozen final-submission settings. Stage groups run once in listed order.
 stages:
   h4:
   - extension1.run_extension1
@@ -62,6 +62,8 @@ settings:
     - - bm6_k5
       - 6
       - 5
+    paper_end: '2011-09-30'
+    post_publication_start: '2016-01-31'
   concentration:
     rolling_windows:
     - 120
@@ -145,3 +147,20 @@ settings:
     - 4
   extension4_sp_factor:
     min_reports: 45
+    window_weeks: 52
+    max_age_days: 35
+  seasonality_phase1:
+    history_years: 10
+    minimum_history: 5
+  seasonal_carry_models:
+    leg_size: 5
+  extension3_positioning_factor:
+    training_end: '2011-09-30'
+    seed: 4576
+    block_months: 12
+    bootstrap_draws: 3999
+  extension5_liquidity:
+    flow_max_age_days: 14
+    impact_lookback_days: 60
+    impact_min_quotes: 20
+    impact_max_age_days: 7

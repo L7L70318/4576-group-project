@@ -9,6 +9,10 @@ from project.extension_analysis.decomposition import exact_gmm
 from project.extension_analysis.portfolio_audit import extended_inputs
 from project.paths import EXTENSION_TABLES, ROOT
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("seasonality_phase1")
+
 OUT = ROOT / "results/extension/09_seasonality_phase1"
 METHODS = ["raw", "all_months", "same_month"]
 
@@ -17,9 +21,9 @@ def history_signals(panel):
     slope = panel.pivot(index="formation_date", columns="paper_code", values="slope")
     dates = pd.date_range(slope.index.min(), slope.index.max(), freq="ME", name="formation_date")
     slope = slope.reindex(dates)
-    prior = slope.shift(1).rolling(120, min_periods=5).median()
+    prior = slope.shift(1).rolling(12 * SETTINGS["history_years"], min_periods=SETTINGS["minimum_history"]).median()
     seasonal = slope.groupby(slope.index.month).transform(
-        lambda x: x.shift(1).rolling(10, min_periods=5).median()
+        lambda x: x.shift(1).rolling(SETTINGS["history_years"], min_periods=SETTINGS["minimum_history"]).median()
     )
     baseline = pd.concat(
         [

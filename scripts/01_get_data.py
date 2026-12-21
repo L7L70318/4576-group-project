@@ -1,5 +1,5 @@
-"""Thin research entry point."""
-from project.data import get_data
+"""Fetch raw inputs for the official replication and extensions."""
+from project.preparation import acquire_data
 
 if __name__ == "__main__":
-    get_data()
+    acquire_data()

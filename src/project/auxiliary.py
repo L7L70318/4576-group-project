@@ -73,11 +73,12 @@ def fetch(url, path):
     return path
 
 
-def download_public(start_year=1999,end_year=2025):
+def download_public(start_year=1999,end_year=2025,include_macro=True):
     out=ROOT/'data/raw/auxiliary'
     status=[]
     jobs=[('vix','https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv',out/'vix.csv')]
-    for series in ['USREC','INDPRO','DTWEXBGS','TEDRATE','TB3MS','BAA','AAA']:
+    macro_series = ['USREC','INDPRO','DTWEXBGS','TEDRATE','TB3MS','BAA','AAA'] if include_macro else []
+    for series in macro_series:
         jobs.append((series,'https://fred.stlouisfed.org/graph/?'+urlencode({'g':'','id':series,'cosd':'1969-01-01','coed':'2025-12-31'})+'&mode=fred',out/f'{series}.csv'))
     # Use FRED's CSV endpoint rather than graph HTML.
     jobs=[(name, url.replace('/graph/?','/graph/fredgraph.csv?'),path) for name,url,path in jobs]

@@ -15,6 +15,10 @@ from project.extension_analysis.portfolio_audit import extended_inputs
 from project.extension_analysis.seasonality_phase1 import METHODS, history_signals
 from project.paths import EXTENSION_TABLES, ROOT
 
+from project.paths import study_settings
+
+SETTINGS = study_settings("seasonal_carry_models")
+
 OUT = ROOT / "results/extension/11_seasonal_carry_models"
 NAMES = ["raw", "historical", "seasonal"]
 
@@ -25,12 +29,14 @@ def factor_legs(universe, signal):
     position = groups.cumcount()
     count = groups[signal].transform("size")
 
-    def leg(mask):
-        returns = ordered.loc[mask & (count >= 10)].groupby("date").excess_return
-        return returns.mean().where(returns.count() == 5)
+    leg_size = SETTINGS["leg_size"]
 
-    long = leg(position < 5)
-    short = -leg(position >= count - 5)
+    def leg(mask):
+        returns = ordered.loc[mask & (count >= 2 * leg_size)].groupby("date").excess_return
+        return returns.mean().where(returns.count() == leg_size)
+
+    long = leg(position < leg_size)
+    short = -leg(position >= count - leg_size)
     return pd.DataFrame({"C5": long + short, "C5_long": long, "C5_short": short})
 
 

@@ -100,30 +100,6 @@ Raw WRDS snapshots and credentials are not committed. If acquisition is
 required, the pipeline prompts for WRDS credentials when no standard libpq
 password-file entry is available; passwords are never echoed or stored.
 
-## Reproduction
-
-Build the complete replication and extension:
-
-```bash
-python run_all.py
-```
-
-Using cached data only:
-
-```bash
-python run_all.py --results-only --offline
-```
-
-Build either component independently:
-
-```bash
-python run_all.py --results-only --offline --replication-only
-python run_all.py --results-only --offline --extension-only
-```
-
-The four files in `scripts/` are thin ordered entry points. Reusable logic is
-under `src/project/`; reported results never depend on notebooks.
-
 ## Repository layout
 
 - `configs/`: sample dates, universe mappings, estimation parameters, and seed.
@@ -138,8 +114,7 @@ under `src/project/`; reported results never depend on notebooks.
   replication, and extension.
 - `notebooks/`: exploration only.
 - `results/replication/`: generated paper-replication tables and figures.
-- `results/extension/`: generated extension tables and figures, organized by the
-  five research steps.
+- `results/extension/`: generated extension tables and figures, organized by the final studies.
 - `processing_exploration/`: ignored diagnostics, superseded experiments, and
   the recoverable legacy output layout.
 - `tests/`: timing, construction, regression, and inference sanity checks.
@@ -161,7 +136,7 @@ under `src/project/`; reported results never depend on notebooks.
 | VIX-state robustness | `results/extension/tables/05_vix_robustness/vix_state_j_tests.csv` |
 | HHI-informed GMM shrinkage | `results/extension/tables/06_hhi_shrinkage/chronological_holdout.csv` |
 
-See `results/extension/README.md` for the complete extension interpretation and
+See `results/extension/README.md` for the original robust SDF interpretation and
 `report/replication_map.csv` for the paper-result mapping.
 
 ## Limitations

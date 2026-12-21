@@ -9,7 +9,11 @@ from project.asset_pricing import TEST_ASSETS, FACTORS, construct_baseline_retur
 from project.extension1 import calendar_hac_fit
 from project.portfolios import make_portfolios
 
-SPLIT = pd.Timestamp("2011-09-30")
+from project.paths import study_settings
+
+SETTINGS = study_settings("extension3_positioning_factor")
+
+SPLIT = pd.Timestamp(SETTINGS["training_end"])
 OUT = ROOT / "results/extension/extension3_positioning_factor"
 
 
@@ -34,9 +38,9 @@ def interval(base, augmented):
     """Paired 12-calendar-month moving-block CI, conditional on fitted SDFs."""
     calendar = pd.date_range(base.index.min(), base.index.max(), freq="ME")
     left, right = [x.reindex(calendar).to_numpy() for x in (base, augmented)]
-    rng = np.random.default_rng(4576)
-    block = 12
-    starts = rng.integers(0, len(calendar)-block+1, size=(3999, int(np.ceil(len(calendar)/block))))
+    rng = np.random.default_rng(SETTINGS["seed"])
+    block = SETTINGS["block_months"]
+    starts = rng.integers(0, len(calendar)-block+1, size=(SETTINGS["bootstrap_draws"], int(np.ceil(len(calendar)/block))))
     idx = (starts[:, :, None] + np.arange(block)).reshape(len(starts), -1)[:, :len(calendar)]
     errors = [1200*np.sqrt(np.mean(np.nanmean(values[idx], axis=1)**2, axis=1))
               for values in (left, right)]

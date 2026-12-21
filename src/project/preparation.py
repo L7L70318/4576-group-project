@@ -7,16 +7,24 @@ from .paths import ROOT, ensure_directories
 from .portfolios import make_portfolios
 
 
+def acquire_data():
+    ensure_directories()
+    conn = connect_wrds()
+    try:
+        download_futures(conn)
+        download_equities(conn)
+    finally:
+        conn.close()
+    status = download_public(1986, 2025, include_macro=False)
+    failures = status.loc[status.status.eq("failed"), ["dataset", "error"]]
+    if not failures.empty:
+        raise RuntimeError("Required public input acquisition failed:\n" + failures.to_string(index=False))
+
+
 def prepare_data(download=False, require_positioning=True):
     ensure_directories()
     if download:
-        conn=connect_wrds()
-        try:
-            download_futures(conn)
-            download_equities(conn)
-        finally:
-            conn.close()
-        download_public(1986,2025)
+        acquire_data()
     if require_positioning:
         cftc = ROOT / "data/raw/auxiliary/cftc"
         missing = [year for year in range(1986, 2026) if not (cftc / f"{year}.csv").is_file()]

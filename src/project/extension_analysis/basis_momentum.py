@@ -51,8 +51,8 @@ from project.paths import study_settings
 
 SETTINGS = study_settings("basis_momentum")
 TABLES = EXTENSION_TABLES / "06_basis_momentum"
-PAPER_END = pd.Timestamp("2011-09-30")
-PUBLICATION_START = pd.Timestamp("2016-01-31")
+PAPER_END = pd.Timestamp(SETTINGS["paper_end"])
+PUBLICATION_START = pd.Timestamp(SETTINGS["post_publication_start"])
 BOOTSTRAP_DRAWS = SETTINGS["bootstrap_draws"]
 BLOCK_MONTHS = SETTINGS["block_months"]
 SEED = SETTINGS["seed"]
