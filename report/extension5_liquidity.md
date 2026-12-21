@@ -1,18 +1,18 @@
-# Extension 5｜商品流动性因子的样本外定价检验
+# Extension 5: Out-of-sample pricing tests of commodity liquidity factors
 
-测试两个分别加入 AVG、CARRY、CMOM 的候选因子。两者都在形成时点使用可见数据，每月等权做多五个商品、做空五个商品，持有下一月，缺少任何已选商品收益时该月因子收益记为缺失。
+Add each candidate separately to AVG, CARRY and CMOM. Each month both strategies use information available at formation, equally weight five commodities long and five short, and hold for one month. Missing returns on any selected commodity leave the monthly factor return missing.
 
-- **LIQ_PROVISION（持仓压力反向组合）**。最近两期相邻周报的非商业净多合约数变化除以上一期总未平仓量。以两期报告都可见为准，拒绝同日公布和超过 14 天的末端报告。做多净买入压力最低、做空最高的商品，检验反向承接持仓压力的组合是否带来增量定价信息。额外延迟 7 天作为稳健性对照。
-- **IMPACT（每单位换手的价格变动）**。对月末选定合约，在过去 60 个日历日内计算日绝对对数收益除以日换手率。换手率为当日成交量除以上一有效报价日未平仓量。使用至少 20 个有效日报价的中位数，且排除入场报价日及之后的信息。做多高 IMPACT、做空低 IMPACT。它是一项量价代理，数值越高表示单位换手伴随的价格变动越大。
+- **LIQ_PROVISION (position-pressure reversal).** Divide the change in net noncommercial long contracts between adjacent weekly reports by prior open interest. Require both reports to be public, exclude same-day releases and limit latest-report age to 14 days. Buy the lowest net buying pressure and sell the highest to test incremental pricing from supplying liquidity. Repeat with seven extra days of delay.
+- **IMPACT (price movement per unit of turnover).** For each contract selected at month-end, divide daily absolute log return by turnover over the preceding 60 calendar days. Turnover divides daily volume by open interest on the prior valid quote date. Take the median over at least 20 valid daily quotes, strictly before the entry quote date. Buy high IMPACT and sell low IMPACT. A higher value means a larger price move per unit of turnover.
 
-沿用严格符号 C5 和固定时间切分，以 2011 年 9 月为训练期终点。每个新增因子与三因子模型在相同有效月份比较。因子各自匹配样本允许两个候选因子覆盖不同，但 CFTC 的两个公布口径使用相同月份。另报告两个候选同时可用的共同样本。先检验全部 12 个测试资产在后期的定价误差，再用九个排序组合训练并在后期评估农业、畜牧和金属组合。采用以训练期拟合参数为条件的配对 12 日历月区块自助法区间。
+Use strict-sign C5 and end training in September 2011. Compare each augmented model with three factors on identical months. Candidates may have different coverage, while the two CFTC calendars share dates. Also report a common sample where both candidates exist. Evaluate all 12 assets first, then train on nine sorted portfolios and evaluate the three sector portfolios later. Paired 12-calendar-month block bootstrap intervals condition on the training fit.
 
-| 匹配样本 | 训练月 / 评估月 | 12 资产 RMSE：三因子 → 四因子 | 预留行业 RMSE：三因子 → 四因子 |
+| Matched sample | Training / evaluation months | 12-asset RMSE: three → four factors | Held-out sector RMSE: three → four factors |
 |---|---:|---:|---:|
-| 持仓压力，基准日历 | 20 / 40 | 6.84 → 6.34 | 5.43 → 5.60 |
-| 持仓压力，额外 7 天 | 20 / 40 | 6.84 → 6.69 | 5.43 → 5.24 |
+| Position pressure, baseline calendar | 20 / 40 | 6.84 → 6.34 | 5.43 → 5.60 |
+| Position pressure, extra 7 days | 20 / 40 | 6.84 → 6.69 | 5.43 → 5.24 |
 | IMPACT | 92 / 155 | 3.77 → 8.12 | 3.10 → 10.84 |
 
-RMSE 为年化百分点。持仓压力的误差差值区间均包含零，短周龄要求与日历交集使可比较月份较少。IMPACT 在 155 月评估时的两组误差差值区间分别为 [0.15, 11.74] 和 [2.29, 14.61]。在仅 40 月的共同样本，IMPACT 的误差方向变为小幅改善，但区间包含零。这个结果提示样本选择会左右判断。评估期两个因子的三因子时间序列 alpha 均不显著。研究留档保留两套样本，增量定价结论以各自匹配样本和评估区间为准。
+RMSE is in annualized percentage points. All position-pressure difference intervals include zero. The short report-age limit and calendar intersection reduce coverage. With 155 evaluation months, IMPACT difference intervals are [0.15, 11.74] and [2.29, 14.61]. On the 40-month common sample IMPACT slightly improves the point estimates, with intervals including zero. Sample selection matters. Neither evaluation-period three-factor time-series alpha is significant. Both samples are archived, and incremental pricing conclusions use the matching sample and evaluation interval for each candidate.
 
-从项目目录运行 `python scripts/21_extension5_liquidity.py`。详见[定价误差](../results/extension/extension5_liquidity/pricing_summary.csv)和[因子收益与 alpha](../results/extension/extension5_liquidity/factor_profiles.csv)。
+Run `python scripts/21_extension5_liquidity.py` from the project root. See [pricing errors](../results/extension/extension5_liquidity/pricing_summary.csv) and [factor returns and alpha](../results/extension/extension5_liquidity/factor_profiles.csv).

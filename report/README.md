@@ -1,6 +1,6 @@
 # Research reports
 
-[项目总报告 · 数据、复现、扩展与代码入口](project_overview.md)
+[Project overview: data, replication, extensions and code](project_overview.md)
 
 - `data_methodology.md`: data construction and assumptions.
 - `asset_pricing_replication.md`: Phase 1 Table 3 and Figure 2 reconstruction.

@@ -5,7 +5,7 @@ Sources of Risk Underlying the Cross Section of Commodity Returns.” The projec
 first reconstructs the paper's AVG, CARRY, and CMOM model, then studies why its
 rolling cross-sectional pricing tests become unstable in some periods.
 
-[项目总报告 · 数据、复现、扩展与代码入口](report/project_overview.md)
+[Project overview: data, replication, extensions and code](report/project_overview.md)
 
 ## Final submission
 

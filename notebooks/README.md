@@ -1,9 +1,9 @@
-# 手动运行顺序
+# Running the notebooks in order
 
-01_futures_preparation → 02_auxiliary_preparation → 03_data_checks → 04_overlap_validation。
+01_futures_preparation → 02_auxiliary_preparation → 03_data_checks → 04_overlap_validation.
 
-在 project 根目录安装 `python -m pip install -e ".[dev]"`，选择同一 Python kernel。默认读取缓存；下载开关在01和02。测试断言保留在03和04；没有可选的作者benchmark时，相应比对会明确跳过。计算逻辑位于 src/project，完整CLI为 `python run_all.py`，缓存复跑可使用 `--offline`。
+From the project root, install with `python -m pip install -e ".[dev]"` and select the same Python kernel. The notebooks read cached inputs by default. Notebooks 01 and 02 have download switches. Notebooks 03 and 04 include test assertions and explicitly skip comparisons if the optional author benchmark is unavailable. The implementation is in src/project. Run the full pipeline with `python run_all.py`, adding `--offline` to use the raw cache.
 
-只保留 Table Internet-I 直接惯例这一主版本；输出路径见项目 README。营业日日历和近似日期的限制见方法说明。
+The primary specification follows the conventions in Table Internet-I. See the project README for output paths and the methodology report for limitations of the business-day calendar and estimated dates.
 
-GitHub 版本清除执行输出，避免发布 WRDS 数据。探索性验证写入Git忽略的processing_exploration目录；本地运行可重新生成。
+The submitted notebooks omit execution outputs to protect WRDS data. Local exploratory checks regenerate files in the Git-ignored processing_exploration directory.
