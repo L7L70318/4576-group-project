@@ -8,7 +8,7 @@
 
 | 复现对象 | 结果与解读 | 实现 |
 |---|---|---|
-| Carry 构造 | 每月做多斜率最低的五个品种，做空最高的五个。447 个月的年化均值为 13.42%，论文为 501 个月、16.34%。强制两端斜率异号后仅余 318 个月。 | [组合构造](../src/project/portfolios.py) · [差异审计](../src/project/carry_discrepancy.py) |
+| Carry 构造 | 每月做多斜率最低的五个品种，做空最高的五个。最终生成表中 447 个月的年化均值为 12.95%（早期审计记为 13.42%），论文为 501 个月、16.34%。强制两端斜率异号后仅余 318 个月。 | [组合构造](../src/project/portfolios.py) · [差异审计](../src/project/carry_discrepancy.py) |
 | Table 3 / Figure 2 | 12 个测试组合与三因子同时可用的样本为 427 个月。横截面 OLS / GLS R² 为 91.91% / 98.42%，两步 GMM J 检验 p=0.586。年化平均绝对定价误差为 1.80%，论文为 1.84%。 | [复现报告](asset_pricing_replication.md) · [估计代码](../src/project/asset_pricing.py) |
 | Table 8 | 用 19 个国家股指构造全球股票波动变化代理变量。447 个月内 Carry 对波动变化的回归斜率为 −2.725，说明股票波动上升时 Carry 收益倾向于下降。 | [结果与代理变量定义](equity_volatility_replication.md) · [复现入口](../scripts/03_replicate.py) |
 

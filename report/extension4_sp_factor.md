@@ -17,4 +17,4 @@
 
 SP 在评估期的算术年化平均收益为 4.90%（额外延迟后 5.09%），年化 Sharpe 为 0.24（0.25）。相对原三因子的年化 alpha 为 5.46 个百分点（HAC p = 0.306），额外延迟后为 5.65（p = 0.294）。正的平均收益和增量定价价值是分别检验的结果。所测月度 SP 未在本样本内带来增量样本外定价改善。组合收益未扣交易成本。
 
-从项目目录运行 `python scripts/20_extension4_sp_factor.py`。POSITION 对照读取 Extension 1 的历史输出。详见[定价结果](../results/extension/extension4_sp_factor/pricing_summary.csv)、[因子收益与 alpha](../results/extension/extension4_sp_factor/factor_profiles.csv)及[信号日期审计](../results/extension/extension4_sp_factor/signal_audit.parquet)。
+从项目目录运行 `python scripts/20_extension4_sp_factor.py`。POSITION 对照读取 Extension 1 的历史输出。详见[定价结果](../results/extension/extension4_sp_factor/pricing_summary.csv)、[因子收益与 alpha](../results/extension/extension4_sp_factor/factor_profiles.csv)及信号日期审计（在本地重建后生成 `results/extension/extension4_sp_factor/signal_audit.parquet`）。

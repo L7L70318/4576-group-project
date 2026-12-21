@@ -14,4 +14,4 @@
 
 这项检验针对持仓变化公布后的收益延续。收盘价之前的当期价格反应，以及共同新闻同时推动持仓与价格的可能性，需要不同的识别设计。收益窗口依赖具有完整日行情及足够交割缓冲的合约，因此有效月份随期限变化。
 
-在项目目录运行 `python scripts/17_extension1_weekly_price_feedback.py`。脚本使用脚本 16 的周度成员与持仓输出。详见[回归结果](../results/extension/extension1_weekly_price_feedback/weekly_return_tests.csv)及[逐合约日期审计](../results/extension/extension1_weekly_price_feedback/quote_timing_audit.parquet)。
+在项目目录运行 `python scripts/17_extension1_weekly_price_feedback.py`。脚本使用脚本 16 的周度成员与持仓输出。详见[回归结果](../results/extension/extension1_weekly_price_feedback/weekly_return_tests.csv)及逐合约日期审计（在本地重建后生成 `results/extension/extension1_weekly_price_feedback/quote_timing_audit.parquet`）。

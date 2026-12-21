@@ -38,6 +38,20 @@ The verified offline run took **about 50 minutes** on the project Mac with Pytho
 
 Run order and estimator settings are in `configs/final_studies.yaml`; the two original H4 design files are `configs/extension1*.yaml`. Results use `results/replication/` and `results/extension/`. A full rebuild writes into those locations; use a fresh worktree for an independent replication. The optional author overlap benchmark requires the separately supplied author workbook. The BM group rebuilds the commodity variance levels from daily held-contract settlements and reconciles the regression effects against the slide 12 chart inputs.
 
+### Ordered execution and observed runtimes
+
+Run the four entry points from the installed checkout in the order below, or use the single command above. Estimates use output timestamps from the verified offline run. They describe one machine and exclude installation and live downloads.
+
+| Order | Command | Work and approximate time |
+|---|---|---|
+| 1 | `python scripts/01_get_data.py` | Acquire raw inputs with WRDS access and internet. Skip with a complete authorized raw cache. Live duration unmeasured. |
+| 2 | `python scripts/02_build_dataset.py` | Clean and align contracts, build monthly portfolios, prepare CFTC, equity and VIX inputs. About 20 seconds. |
+| 3 | `python scripts/03_replicate.py` | Recreate replication tables and figures. About 20 seconds. |
+| 4 | `python scripts/04_extend.py` | H4/H5 about 10 seconds combined, rolling SDF about 32 minutes, carry diagnostics about 16 minutes, positioning/BM/HP about 1 minute combined. |
+| 5 | `python -m pytest -q` | Verify construction, timing, acquisition error handling and output benchmarks. About 13 seconds in the validated environment. |
+
+The exact downloader is [01_get_data.py](scripts/01_get_data.py), calling [acquire_data](src/project/preparation.py). Futures come from WRDS `tr_ds_fut.wrds_contract_info` and `tr_ds_fut.wrds_fut_contract`. Country indices come from `tr_ds_equities.ds2indexdata` using [equity_map.csv](configs/equity_map.csv). Public inputs are the [Cboe daily VIX CSV](https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv) and [CFTC Legacy futures-only data](https://publicreporting.cftc.gov/resource/6dca-aqww.csv). The [annual manifest](report/cftc_snapshot_manifest.csv) gives the exact 1986–2025 queries. Offline inputs use `data/raw/wrds_contracts/`, `data/raw/equity_indices/`, `data/raw/auxiliary/vix.csv` and `data/raw/auxiliary/cftc/YYYY.csv`. The optional author overlap check requires a separately supplied benchmark.
+
 ## Team
 
 | Name | UNI |
@@ -55,7 +69,19 @@ results, and the Table 8 relation between Carry and global equity-volatility
 innovations. Rank Carry is long the five lowest-slope commodities and short the
 five highest-slope commodities.
 
-### Extension: robust rolling SDF tests
+### Original proposal and subsequent studies
+
+| Family | Matched question and conclusion |
+|---|---|
+| H4, original | With published-position timing reconstructed, adding speculative participation to the same-date factor forecast failed to improve next-month momentum forecasts. |
+| H5, original | Conditional VIX loadings modestly reduced holdout error at the paper endpoint and increased it through 2025. Neither joint constant-loading null was rejected at 5%. |
+| Robust SDF, exploratory | Rolling rejection clusters weaken under calibrated inference and diversified test portfolios. Concentration and finite-sample distortion affect interpretation. |
+| Carry diagnostics, exploratory | Shrinkage, slope, maturity and seasonal sorts probe selected pricing errors. Matched-date diagnostics give no general improvement in cross-sectional fit. |
+| Speculative positioning, exploratory | Winner–loser positioning diverges at formation. Delayed-release and weekly price tests offer little evidence of forecast gains. Four candidate pricing factors were compared against matched three-factor fits. |
+| Basis momentum, exploratory | Matched paper-period alpha is 1.33% monthly. The factor loses value with commodity variance shocks; the post-2015 mean is imprecise. |
+| Hedging pressure, exploratory | Primary spanning alpha is positive; the fourth-factor GMM loading is insignificant and alternate paper-sample signals give weaker evidence. |
+
+### Robust rolling SDF design
 
 The extension follows one connected sequence:
 
@@ -126,6 +152,8 @@ WRDS futures and country equity index snapshots require authorized access. The d
 - `report/`: methodology and replication documentation.
 
 ## Results map
+
+The [script-to-output index](report/script_results_map.csv) names the entry point, package module and path of each submitted result CSV and figure. The [presentation index](report/deck_results_map.csv) gives the source row, sample, units and rounding for the final deck. See the [acceptance checklist](report/final_acceptance.md) for exceptions.
 
 | Output | Primary result |
 |---|---|

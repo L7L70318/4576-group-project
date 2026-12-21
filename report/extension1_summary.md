@@ -64,7 +64,7 @@ CMOM 是按过去六个月收益选出的五个赢家与五个输家的下一月
 | 用途 | 方法与结果 | 脚本 |
 |---|---|---|
 | 原始正向预测和持仓组合补充 | [初版方法](extension1_design.md) · [结果](../results/extension/extension1_20261102/key_results.csv) | [10_extension1.py](../scripts/10_extension1.py) |
-| 双向预测、Granger 式检验、局部投影和样本外结果 | [方法](extension1_directionality_design.md) · [结果说明](../results/extension/extension1_directionality_20261102/FINDINGS.md) | [11_extension1_directionality.py](../scripts/11_extension1_directionality.py) |
+| 双向预测、Granger 式检验、局部投影和样本外结果 | [方法](extension1_directionality_design.md) · [结果说明](../results/extension/extension1_directionality_20261102/README.md) | [11_extension1_directionality.py](../scripts/11_extension1_directionality.py) |
 | 分期和滚动检验 | [方法](extension1_time_stability.md) · [分期结果](../results/extension/extension1_time_stability/oos_by_period.csv) · [滚动图](../results/extension/extension1_time_stability/time_stability.png) | [13_extension1_time_stability.py](../scripts/13_extension1_time_stability.py) |
 | 中位数分组的追涨对照 | [方法](extension1_trend_chasing.md) · [结果](../results/extension/extension1_trend_chasing/contrasts.csv) | [14_extension1_trend_chasing.py](../scripts/14_extension1_trend_chasing.py) |
 | 原文思路下的极端分组和分腿回归 | [方法](extension1_paper_mechanism.md) · [持仓结果](../results/extension/extension1_paper_mechanism/positioning_tests.csv) · [分腿结果](../results/extension/extension1_paper_mechanism/factor_leg_tests.csv) | [15_extension1_paper_mechanism.py](../scripts/15_extension1_paper_mechanism.py) |

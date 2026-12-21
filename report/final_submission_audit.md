@@ -1,4 +1,6 @@
-# E4576 final submission audit • 21 December 2026
+# Historical pre-integration audit • 21 December 2026
+
+This record describes the source branches before integration. For current submission status use the [final acceptance checklist](final_acceptance.md) and the [verified rebuild record](final_integration.md).
 
 **Both October hypotheses have estimation code. H5 has recoverable numerical evidence for both sample vintages. H4 has a recoverable design and implementation, but its original equation-level output bundle is missing from the inspected snapshots.** The strongest positioning result concerns changes in positions around portfolio formation. It does not establish advance predictability of CMOM. The robust rolling SDF work is one subsequent research program. No single branch currently reproduces the complete submission.
 
