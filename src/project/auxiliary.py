@@ -107,6 +107,8 @@ def download_public(start_year=1999,end_year=2025,include_macro=True):
 
 def prepare_public():
     raw=ROOT/'data/raw/auxiliary'; out=ROOT/'data/processed'; out.mkdir(parents=True,exist_ok=True)
+    interim = ROOT / 'data/interim'
+    interim.mkdir(parents=True, exist_ok=True)
     result={}
     if (raw/'vix.csv').exists():
         d=pd.read_csv(raw/'vix.csv'); d['date']=pd.to_datetime(d.DATE)
@@ -117,7 +119,6 @@ def prepare_public():
         # Store raw level, NOT full-sample standardized z (would leak in OOS).
         m.to_parquet(out/'vix_monthly.parquet',index=False); result['vix']=m
         # The VIX-state extension reads this file; date is the formation month.
-        interim=ROOT/'data/interim'; interim.mkdir(parents=True,exist_ok=True)
         m.rename(columns={'date':'formation_month','vix':'VIX'}).to_csv(
             interim/'vix_monthly.csv',index=False)
     files=sorted((raw/'cftc').glob('*.csv'))
@@ -129,7 +130,7 @@ def prepare_public():
             raise ValueError('Duplicate CFTC market/report keys')
         d.to_parquet(out/'cftc_legacy_weekly.parquet',index=False,compression='zstd')
         d.groupby('market_code').agg(name=('market_and_exchange_names','last'),n=('report_date','size'),
-                                    start=('report_date','min'),end=('report_date','max')).to_csv(raw/'cftc_market_catalog.csv')
+                                    start=('report_date','min'),end=('report_date','max')).to_csv(interim/'cftc_market_catalog.csv')
         result['cot']=d
         mapping=pd.read_csv(ROOT/'configs/cftc_map.csv',dtype={'market_code':'string'})
         mapped=d.merge(mapping,on='market_code',validate='many_to_one')

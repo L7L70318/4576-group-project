@@ -1,14 +1,15 @@
 # Local data and generated artifacts
 data/
-results/*
-!results/README.md
-!results/replication/
-!results/replication/**
-!results/extension/
-!results/extension/**
+results/
 tmp/
 processing_exploration/
 .env
+.pgpass
+.pg_service.conf
+.aws/
+*.pem
+*.p12
+*.key
 .env.*
 !.env.example
 .venv/
@@ -28,10 +29,4 @@ dist/
 # Author data is a local benchmark, not redistributable source code
 /FuturesReturn_to_post.xls
 
-# Locally rebuilt detailed inputs, quotes, positions and per-contract histories.
-results/extension/**/*.parquet
-results/extension/**/source_snapshot/
-results/extension/tables/07_slope_screen/safe_curve_strategy_returns.csv
-results/extension/tables/07_slope_screen/basis_momentum_signals.csv
-results/extension/tables/07_slope_screen/basis_momentum_memberships.csv
 .DS_Store

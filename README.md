@@ -11,7 +11,21 @@ rolling cross-sectional pricing tests become unstable in some periods.
 
 The [final research report](report/final_report_materials.md) covers the original H4 and H5 tests and the subsequent team investigations. The [integration record](report/final_integration.md) lists the verification results and remaining source-data limitations.
 
-Use Python 3.10–3.13 and install with `python -m pip install -e ".[dev]"`. From the repository root:
+From a checkout of `final-submission`, install once using Python 3.10–3.13:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
+**Full rebuild from the authorized raw cache:** put the original `wrds_contracts/`, `equity_indices/`, and `auxiliary/` directories under `data/raw/`, preserving their subdirectories. Run from the repository root:
+
+```bash
+python run_all.py --offline
+```
+
+The verified offline run took **about 50 minutes** on the project Mac with Python 3.11.16 (clean run log opened 17:03:38, last output 17:53:23). This includes input preparation, replication and 27 extension stages. It started without processed data or previous results. The [validation inventory](report/final_rebuild_validation.csv) records 219 numerical output comparisons. Online acquisition time depends on WRDS and public services. To acquire the inputs with your own WRDS access and rebuild in one invocation, run `python run_all.py`. After the rebuild, run `python -m pytest -q` from the same environment.
 
 | Command | Inputs and scope |
 |---|---|
@@ -87,18 +101,9 @@ mispricing or that the original SDF is universally valid. It shows that the
 strongest apparent failures are amplified by concentrated test assets and
 oversized asymptotic inference.
 
-## Installation
+## Data access
 
-Use Python 3.10–3.13 from the repository root:
-
-```bash
-python -m venv .venv
-python -m pip install -e ".[dev]"
-```
-
-Raw WRDS snapshots and credentials are not committed. If acquisition is
-required, the pipeline prompts for WRDS credentials when no standard libpq
-password-file entry is available; passwords are never echoed or stored.
+WRDS futures and country equity index snapshots require authorized access. The downloader uses a local libpq password file or prompts interactively. Keep credentials outside the repository. Raw, interim and processed datasets and new generated results are ignored by Git. The branch retains selected derived result tables and figures for review.
 
 ## Repository layout
 
@@ -135,6 +140,14 @@ password-file entry is available; passwords are never echoed or stored.
 | Paper-table robustness | `results/extension/tables/04_robust_framework/table3_model_fit_and_tests.csv` |
 | VIX-state robustness | `results/extension/tables/05_vix_robustness/vix_state_j_tests.csv` |
 | HHI-informed GMM shrinkage | `results/extension/tables/06_hhi_shrinkage/chronological_holdout.csv` |
+| Slope screening | [Diagnostics and comparisons](results/extension/tables/07_slope_screen/) |
+| Maturity and seasonal carry (08–11) | [Maturity attribution](results/extension/08_maturity_phase1/) · [Seasonality](results/extension/09_seasonality_phase1/) · [Factorial comparison](results/extension/10_seasonality_factorial/) · [Carry models](results/extension/11_seasonal_carry_models/) |
+| H4 predictive speculation | [Baseline and delayed calendars](results/extension/extension1_20261102/) · [Directionality](results/extension/extension1_directionality_20261102/) · [Time stability](results/extension/extension1_time_stability/) |
+| Monthly and weekly mechanisms | [Trend chasing](results/extension/extension1_trend_chasing/) · [Monthly contrasts](results/extension/extension1_paper_mechanism/) · [Weekly positioning](results/extension/extension1_weekly_positioning/) · [Weekly price feedback](results/extension/extension1_weekly_price_feedback/) |
+| H5 dynamic SDF | [Paper sample](results/extension/dynamic_sdf/paper/) · [Extended sample](results/extension/dynamic_sdf/extended/) |
+| Positioning and liquidity factors | [Positioning](results/extension/extension3_positioning_factor/) · [SP](results/extension/extension4_sp_factor/) · [Liquidity](results/extension/extension5_liquidity/) |
+| Basis momentum and commodity volatility | [Factor, exposure, prediction and standardized shock effects](results/extension/tables/06_basis_momentum/) |
+| Hedging pressure | [HP spanning, model comparisons and prediction](results/extension/tables/06_positioning/) |
 
 See `results/extension/README.md` for the original robust SDF interpretation and
 `report/replication_map.csv` for the paper-result mapping.

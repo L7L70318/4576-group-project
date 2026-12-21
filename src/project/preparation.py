@@ -16,9 +16,9 @@ def acquire_data():
     finally:
         conn.close()
     status = download_public(1986, 2025, include_macro=False)
-    failures = status.loc[status.status.eq("failed"), ["dataset", "error"]]
+    failures = status.loc[status.status.eq("failed")]
     if not failures.empty:
-        raise RuntimeError("Required public input acquisition failed:\n" + failures.to_string(index=False))
+        raise RuntimeError("Required public input acquisition failed:\n" + failures[["dataset", "error"]].to_string(index=False))
 
 
 def prepare_data(download=False, require_positioning=True):
