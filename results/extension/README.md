@@ -72,6 +72,7 @@ assessment.
 | Is the second-contract construction consistent? | `tables/06_basis_momentum/contract_audit.csv` |
 | Does basis-momentum survive after publication? | `tables/06_basis_momentum/bm_out_of_sample.csv` |
 | Does basis-momentum carry volatility risk? | `tables/06_basis_momentum/bm_volatility_exposure.csv` |
+| Does commodity variance predict basis-momentum? | `tables/06_basis_momentum/bm_volatility_prediction.csv` |
 
 All monetary pricing errors are monthly unless explicitly annualized. Bootstrap
 p-values use null-imposing circular calendar blocks; exact draw counts and
@@ -82,43 +83,73 @@ block lengths are stored in the corresponding tables.
 Basis-momentum (Boons and Prado, 2019) is the past 12-month return of the held
 contract minus that of the next contract on the curve. CARRY measures the slope
 of the futures curve; basis-momentum measures how that slope has been changing.
-The factor is long the five highest-signal commodities and short the five lowest.
-A three-commodity leg and a six-month signal are robustness checks. All tests
+The factor is long the five highest-signal commodities and short the five lowest
+(Boons and Prado use the top and bottom four of 21 commodities; this project has
+28). A three-commodity leg and a six-month signal are robustness checks. All tests
 below were fixed before estimation. Bootstrap p-values use 12-month circular
 blocks with 999 draws, impose the null, and cannot fall below 0.001.
 
 **1. It earns a large premium the paper's model misses.** In the paper sample
 (1975-04 to 2011-09) the primary factor earns 1.63% per month (bootstrap
-p = 0.001), close to the 18.4% per year Boons and Prado report. Its alpha
+p = 0.001). Boons and Prado report 18.4% per year (t = 6.73) for their own
+sort over 1960 to 2014, so the two are of similar size but not directly
+comparable. Its alpha
 against AVG, CARRY and CMOM is 1.33% per month (bootstrap p = 0.001), and both
 robustness versions are also significant.
 
-**2. Like CARRY, it loses when global equity volatility rises.** Using the
+**2. It loses when commodity volatility rises, and CARRY does not.** Following
+Boons and Prado (Section 4.2), commodity variance is measured from daily returns
+of the contracts the replication holds: aggregate variance uses an
+equal-weighted index of them, average variance averages each commodity's own
+variance. Both are winsorized at 1% and 99% and standardized, and the
+innovation is the monthly change. A one-standard-deviation innovation lowers the
+primary factor's return by 0.69% per month for aggregate variance (bootstrap
+p = 0.017) and 0.71% for average variance (p = 0.026) in the paper sample,
+about -8.3% and -8.5% annualized. Boons and Prado report -9.58% and -7.67% for
+their sort. Through 2025 both remain significant (p = 0.024 and 0.007). CARRY has
+no commodity-variance exposure in either sample (p >= 0.43). The three-commodity
+version agrees; the six-month version is not significant.
+
+Their second test, whether last month's variance level predicts the factor's
+return, is not significant here (p = 0.21 and 0.11 in the paper sample).
+
+**3. Like CARRY, it also loses when global equity volatility rises.** Using the
 paper's Table 8 equity-volatility innovation, the primary factor's slope is
 -2.21 in the paper sample (bootstrap p = 0.007), comparable with CARRY's -3.00 on
 the same months (p = 0.012). The exposure comes from the long leg, as for CARRY.
-Through 2025 it remains significant (-1.93, p = 0.007) while CARRY's is not
-(-1.58, p = 0.35). The six-month version is not significant in the extended
+Through 2025 it remains significant (-1.93, p = 0.014) while CARRY's is not
+(-1.58, p = 0.34). The six-month version is not significant in the extended
 sample (p = 0.37). VIX changes give no net exposure: the long and short legs
 load significantly in opposite directions and offset.
 
-**3. After publication, the evidence is weaker.** Basis-momentum was first
+**4. After publication, the evidence is weaker.** Basis-momentum was first
 presented in 2015. From 2016-01 to 2025-12 the primary factor earns 1.08% per
-month, but this is not significant (bootstrap p = 0.17), and its alpha is 0.71%
-(p = 0.35). The robustness versions are close to zero. The drop is not itself
-significant either (change in mean -0.49% per month, p = 0.57): ten years of
+month, but this is not significant (bootstrap p = 0.18), and its alpha is 0.71%
+(p = 0.33). The robustness versions are close to zero. The drop is not itself
+significant either (change in mean -0.49% per month, p = 0.56): ten years of
 data cannot tell a smaller premium from an unchanged one.
 
-**4. The 12 test assets cannot price it.** Adding basis-momentum to the SDF
+**5. The 12 test assets cannot price it.** Adding basis-momentum to the SDF
 raises OLS R-squared by at most about 3.5 points and its GMM coefficient is never
 significant (p >= 0.22). None of the test assets is sorted on basis-momentum, so
 they carry little information about it; the alpha test is the direct one.
 
 **Interpretation.** Basis-momentum is a second, distinct source of commodity
-risk premia with the same bad-times exposure the paper documents for CARRY,
-consistent with Boons and Prado's volatility-risk explanation. Its premium is
+risk premia. It shares CARRY's exposure to global equity volatility, and unlike
+CARRY it is also exposed to commodity volatility, with a size close to what
+Boons and Prado report. That supports their volatility-risk explanation in this
+project's data, through 2025. Its premium is
 not clearly present after publication, which is consistent with either decay or
 too little data, and the analysis does not separate the two.
 
 The post-2011 subsample was inspected before the post-publication split was
-chosen; the publication date, decay test and volatility tests were not.
+chosen; the publication date, decay test and volatility tests were not. The
+commodity-variance tests were added after the equity-volatility results were
+known, to match Boons and Prado's own measure. Variance is standardized over
+its full 1973 to 2025 history; this rescales coefficients but does not change
+p-values. Adding them changed the order of bootstrap draws, so earlier
+bootstrap p-values moved by up to 0.02; estimates are unchanged.
+
+Boons and Prado argue the premium survives trading costs with a rough estimate
+(about 2.1% per year from a 4.4 basis-point half-spread), not a cost-adjusted
+backtest. This project does not model trading costs.

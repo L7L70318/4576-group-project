@@ -136,3 +136,65 @@ def test_prepare_public_writes_the_vix_file_the_extension_reads(tmp_path, monkey
     monkeypatch.setattr(vix_states, "ROOT", tmp_path)
     auxiliary.prepare_public()
     assert vix_states.vix_series().loc["2020-02-29", "VIX"] == 18.0
+
+
+def test_daily_returns_follow_only_the_held_contract_within_the_month():
+    panel = pd.DataFrame(
+        {
+            "paper_code": ["C"],
+            "mapping_status": ["verified"],
+            "formation_date": [FORMATION],
+            "date": [EXIT],
+            "selected_futcode": [7.0],
+        }
+    )
+    daily = pd.DataFrame(
+        {
+            "futcode": [7, 7, 7, 7, 8],
+            "date": pd.to_datetime(
+                ["2020-01-30", "2020-01-31", "2020-02-03", "2020-03-02", "2020-02-03"]
+            ),
+            "settlement": [50.0, 100.0, 110.0, 999.0, 1.0],
+        }
+    )
+    returns = bm.held_daily_returns(panel, daily)
+    assert len(returns) == 1
+    assert np.isclose(returns.ret.iloc[0], 0.10)
+    assert returns.month.iloc[0] == EXIT
+
+
+def test_commodity_variance_separates_aggregate_from_average():
+    months = pd.to_datetime(["2020-01-31", "2020-02-29", "2020-03-31"])
+    size = {months[0]: 0.001, months[1]: 0.05, months[2]: 0.05}
+    rows = []
+    for month in months:
+        for day in range(12):
+            move = size[month] * (1 if day % 2 else -1)
+            # February: the two commodities move in opposite directions.
+            other = -move if month == months[1] else move
+            date = month - pd.Timedelta(int(day), unit="D")
+            rows += [("A", month, date, move), ("B", month, date, other)]
+    rows.append(("C", months[2], months[2], 0.9))  # too few days: dropped
+    returns = pd.DataFrame(rows, columns=["paper_code", "month", "date", "ret"])
+    levels = bm.commodity_variance(returns)
+    calm, offset, joint = (levels.loc[month] for month in months)
+    assert offset.VAR_COMMODITY_MKT < calm.VAR_COMMODITY_MKT < joint.VAR_COMMODITY_MKT
+    assert calm.VAR_COMMODITY_AVG < offset.VAR_COMMODITY_AVG
+    assert np.isclose(offset.VAR_COMMODITY_AVG, joint.VAR_COMMODITY_AVG)
+
+
+def test_variance_prediction_uses_last_month_level():
+    dates = pd.date_range("2000-01-31", periods=240, freq="ME")
+    rng = np.random.default_rng(5)
+    levels = pd.DataFrame(
+        {"VAR_COMMODITY_MKT": rng.normal(size=240), "VAR_COMMODITY_AVG": rng.normal(size=240)},
+        index=dates,
+    )
+    joined = pd.DataFrame(
+        {"BM": levels.VAR_COMMODITY_MKT.shift(1) * 0.01, "CARRY": rng.normal(0, 0.01, 240)},
+        index=dates,
+    ).iloc[1:]
+    joined["BM"] += rng.normal(0, 0.001, len(joined))
+    rows = bm.predictive_rows(joined, levels, np.random.default_rng(6))
+    row = next(r for r in rows if r["outcome"] == "BM" and r["tested"] == "VAR_COMMODITY_MKT")
+    assert np.isclose(row["estimate"], 0.01, atol=0.001)
