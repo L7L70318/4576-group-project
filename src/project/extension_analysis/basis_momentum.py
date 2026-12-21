@@ -24,6 +24,13 @@ Tests fixed before estimation (the primary specification unless noted):
 - Volatility: following the paper's Table 8, the factor, its long and short legs
   and CARRY regressed on same-month innovations in the equity-volatility proxy
   and in VIX.
+- Commodity volatility: following Boons and Prado (Section 4.2), the same
+  regressions on innovations in aggregate commodity variance (squared daily
+  returns of an equal-weighted index of the held contracts, summed over the
+  month) and average commodity variance (each commodity's sum of squared daily
+  returns, averaged across commodities). Both series are winsorized at 1% and
+  99% and standardized before differencing. As their second test, the factor is
+  also regressed on the previous month's variance level.
 - Inference: Newey-West t-statistics, plus a studentized circular block
   bootstrap (12-month blocks, 999 draws) that imposes the null on the tested
   coefficient.
@@ -233,8 +240,112 @@ def volatility_rows(joined, volatility, rng):
             subset=["BM", "BM_long", "BM_short", "CARRY", innovation]
         )
         for outcome in ["BM", "BM_long", "BM_short", "CARRY"]:
-            rows.append(coefficient_row(frame, outcome, [innovation], innovation, rng))
+            row = coefficient_row(frame, outcome, [innovation], innovation, rng)
+            row["shock_sd_matched"] = frame[innovation].std(ddof=1)
+            row["shock_sd_calendar"] = volatility.loc[frame.index.min():frame.index.max(), innovation].std(ddof=1)
+            rows.append(row)
     return rows
+
+
+def load_daily_settlements():
+    """Daily settlement prices of every downloaded contract."""
+    sample = load_config()["sample"]
+    folder = ROOT / "data/raw/wrds_contracts" / (
+        f"{sample['download_start']}_{sample['proposed_wrds_end']}"
+    )
+    frames = [
+        pd.read_parquet(path, columns=["futcode", "date", "settlement"])
+        for path in sorted(folder.glob("contrcode=*.parquet"))
+    ]
+    if not frames:
+        raise FileNotFoundError(f"No daily WRDS contract partitions found in {folder}")
+    daily = pd.concat(frames, ignore_index=True)
+    daily["date"] = pd.to_datetime(daily.date)
+    return daily[daily.settlement.gt(0)].drop_duplicates(["futcode", "date"], keep="last")
+
+
+def held_daily_returns(panel, daily):
+    """Daily returns of the contract the replication holds in each month.
+
+    The held futcode is fixed from the formation date to the month end, so the
+    returns never span a roll. The first return is measured from the formation
+    date's settlement.
+    """
+    held = panel.loc[
+        panel.mapping_status.eq("verified") & panel.selected_futcode.notna(),
+        ["paper_code", "formation_date", "date", "selected_futcode"],
+    ].rename(columns={"date": "month", "selected_futcode": "futcode"})
+    held["futcode"] = held.futcode.astype("int64")
+    quotes = daily.merge(held, on="futcode")
+    quotes = quotes[quotes.date.ge(quotes.formation_date) & quotes.date.le(quotes.month)]
+    quotes = quotes.sort_values(["paper_code", "month", "date"])
+    quotes["ret"] = quotes.groupby(["paper_code", "month"]).settlement.pct_change()
+    return quotes.dropna(subset=["ret"])[["paper_code", "month", "date", "ret"]]
+
+
+def commodity_variance(returns, min_days=10):
+    """Monthly aggregate and average commodity variance, winsorized and standardized."""
+    per = returns.assign(squared=returns.ret**2).groupby(["paper_code", "month"]).agg(
+        days=("ret", "count"), variance=("squared", "sum")
+    )
+    per = per[per.days.ge(min_days)]
+    kept = returns.set_index(["paper_code", "month"]).loc[per.index].reset_index()
+    index_return = kept.groupby(["month", "date"]).ret.mean()
+    levels = pd.DataFrame(
+        {
+            "VAR_COMMODITY_MKT": (index_return**2).groupby("month").sum(),
+            "VAR_COMMODITY_AVG": per.variance.groupby("month").mean(),
+        }
+    )
+    levels = levels.reindex(pd.date_range(levels.index.min(), levels.index.max(), freq="ME"))
+
+    def standardize(series):
+        clipped = series.clip(series.quantile(0.01), series.quantile(0.99))
+        return (clipped - clipped.mean()) / clipped.std(ddof=1)
+
+    return levels.apply(standardize)
+
+
+def predictive_rows(joined, levels, rng):
+    """Boons and Prado Table 8 Panel A at k = 1: return on last month's variance."""
+    lagged = levels.shift(1)
+    rows = []
+    for level in lagged.columns:
+        frame = joined.join(lagged[level], how="inner").dropna(subset=["BM", "CARRY", level])
+        for outcome in ["BM", "CARRY"]:
+            rows.append(coefficient_row(frame, outcome, [level], level, rng))
+    return rows
+
+
+def slide12_comparison(scaled, chart):
+    """Compare slide values with the same regression under two disclosed SD masks."""
+    primary = scaled[scaled.spec.eq("bm12_k5")].set_index(["sample", "tested", "outcome"])
+    outcomes = {"Basis-momentum": "BM", "CARRY": "CARRY", "Long position": "BM_long",
+                "Short position": "BM_short"}
+    variances = {"Aggregate variance": "DELTA_VAR_COMMODITY_MKT",
+                 "Average variance": "DELTA_VAR_COMMODITY_AVG"}
+    rows = []
+    for point in chart.itertuples():
+        row = {"figure": point.figure, "series": point.series, "category": point.category,
+               "slide_value": point.workbook_numeric_value, "units": point.units}
+        if point.series == "Boons and Porras Prado":
+            rows.append({**row, "source": "published comparison transcribed from slide"})
+            continue
+        if point.figure == 8:
+            innovation = {"Commodity volatility": "DELTA_VAR_COMMODITY_MKT",
+                          "Equity volatility": "DELTA_VOL_EQUITY"}[point.series]
+            fitted = primary.loc["paper_sample", innovation, outcomes[point.category]]
+            matched, calendar = fitted.return_change_monthly_pct, fitted.calendar_monthly_pct
+            digits = 2
+        else:
+            sample = {"Ours, 1975–2011": "paper_sample", "Ours, 1975–2025": "extended_sample"}[point.series]
+            fitted = primary.loc[sample, variances[point.category], "BM"]
+            matched, calendar = fitted.return_change_annual_pct, fitted.calendar_annual_pct
+            digits = 1
+        rows.append({**row, "source": "re-estimated primary regression", "n_months": fitted.n_months,
+                     "matched_sd_effect": matched, "calendar_sd_effect": calendar,
+                     "calendar_matches_display": round(calendar, digits) == round(row["slide_value"], digits)})
+    return pd.DataFrame(rows)
 
 
 def spanning_row(frame):
@@ -316,9 +427,15 @@ def main():
         axis=1,
     )
     volatility.index = pd.to_datetime(volatility.index)
+    levels = commodity_variance(held_daily_returns(panel, load_daily_settlements()))
+    levels.rename_axis("date").reset_index().to_csv(
+        TABLES / "commodity_variance_monthly.csv", index=False
+    )
+    volatility = volatility.join(levels.diff().add_prefix("DELTA_"), how="outer")
 
     rng = np.random.default_rng(SEED)
     spanning, models, series, out_of_sample, volatility_tests = [], [], [], [], []
+    predictive = []
     for extended, sample_name in [(False, "paper_sample"), (True, "extended_sample")]:
         sample = table_robustness.construct_sample(extended)
         for specification, lookback, leg_size in SPECIFICATIONS:
@@ -331,6 +448,8 @@ def main():
             )
             for row in volatility_rows(legs, volatility, rng):
                 volatility_tests.append({**labels, **row})
+            for row in predictive_rows(legs, levels, rng):
+                predictive.append({**labels, **row})
             joined = legs[[*FACTORS, "BM"]].dropna()
             if extended:
                 for row in out_of_sample_rows(joined, rng):
@@ -355,12 +474,23 @@ def main():
                 frame = sample[design].join(factor.BM, how="inner").dropna()
                 models += model_rows(frame, names, {**labels, "asset_design": design})
 
+    exposure = pd.DataFrame(volatility_tests)
+    scaled = exposure.copy()
+    scaled["return_change_monthly_pct"] = scaled.estimate * scaled.shock_sd_matched * 100
+    scaled["return_change_annual_pct"] = scaled.return_change_monthly_pct * 12
+    scaled["calendar_monthly_pct"] = scaled.estimate * scaled.shock_sd_calendar * 100
+    scaled["calendar_annual_pct"] = scaled.calendar_monthly_pct * 12
     outputs = {
         "bm_factor_returns": pd.concat(series),
         "bm_spanning": pd.DataFrame(spanning),
         "bm_model_comparison": pd.DataFrame(models),
         "bm_out_of_sample": pd.DataFrame(out_of_sample),
-        "bm_volatility_exposure": pd.DataFrame(volatility_tests),
+        "bm_volatility_exposure": exposure.drop(columns=["shock_sd_matched", "shock_sd_calendar"]),
+        "bm_volatility_shock_effects": scaled,
+        "slide12_reconciliation": slide12_comparison(
+            scaled, pd.read_csv(ROOT / "report/slide12_chart_inputs.csv")
+        ),
+        "bm_volatility_prediction": pd.DataFrame(predictive),
     }
     for name, table in outputs.items():
         table.to_csv(TABLES / f"{name}.csv", index=False)

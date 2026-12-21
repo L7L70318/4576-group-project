@@ -22,7 +22,7 @@ Use Python 3.10–3.13 and install with `python -m pip install -e ".[dev]"`. Fro
 | `python run_all.py --study h4` | Rebuild original predictive speculation from prepared commodity/CFTC inputs. Other group names appear in `--help`. H5 requires replication factor and test-asset tables. The carry group uses robust diagnostics and replication outputs; the positioning group uses H4 portfolios. |
 | `python -m pytest -q` | Construction, timing and archived-result acceptance checks. Use the prepared cache for integration tests. |
 
-Run order and estimator settings are in `configs/final_studies.yaml`; the two original H4 design files are `configs/extension1*.yaml`. Results use `results/replication/` and `results/extension/`. A full rebuild writes into those locations; use a fresh worktree for an independent replication. The optional author overlap benchmark requires the separately supplied author workbook. The final presentation workbook values for commodity volatility are recorded as documentary evidence under `report/`.
+Run order and estimator settings are in `configs/final_studies.yaml`; the two original H4 design files are `configs/extension1*.yaml`. Results use `results/replication/` and `results/extension/`. A full rebuild writes into those locations; use a fresh worktree for an independent replication. The optional author overlap benchmark requires the separately supplied author workbook. The BM group rebuilds the commodity variance levels from daily held-contract settlements and reconciles the regression effects against the slide 12 chart inputs.
 
 ## Team
 

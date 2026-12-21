@@ -4,6 +4,8 @@
 
 The [file inventory](research_file_inventory.csv) identifies exact repository-relative paths, branch commits, working-tree copies and SHA-256 digests. Identical versions at the same path share one row. Different paths can contain the same bytes. It covers 420 observed file versions, including ignored research, notes, outputs, code, configs and tests. Raw vendor caches are excluded from that index. Below, a filename given under a directory heading is relative to that directory. “Reported” identifies values recoverable from a branch write-up when its tables are unavailable. “Matched” identifies the particular within-experiment comparison; it is not a claim of equality to the paper or to other experiments.
 
+**Subsequent update.** Anvesha uploaded the commodity-volatility code after this audit, in commit 1c0213f. The final branch implements it. See the [final results and chart reconciliation](final_report_materials.md). The findings below describe the pre-integration snapshots.
+
 ## Provenance and duplication
 
 | Branch or local layer | Tip | Increment and reproducibility |

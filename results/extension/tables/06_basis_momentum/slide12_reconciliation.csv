@@ -1,0 +1,15 @@
+figure,series,category,slide_value,units,source,n_months,matched_sd_effect,calendar_sd_effect,calendar_matches_display
+8,Commodity volatility,CARRY,-0.08,percent/month per SD,re-estimated primary regression,432.0,-0.0764389655061217,-0.078379654433248,True
+8,Commodity volatility,Short position,0.13,percent/month per SD,re-estimated primary regression,432.0,0.1291912994580727,0.1324713036114421,True
+8,Commodity volatility,Long position,-0.83,percent/month per SD,re-estimated primary regression,432.0,-0.8063068808864516,-0.8267779956541778,True
+8,Commodity volatility,Basis-momentum,-0.69,percent/month per SD,re-estimated primary regression,432.0,-0.677115581428379,-0.6943066920427357,True
+8,Equity volatility,CARRY,-0.82,percent/month per SD,re-estimated primary regression,432.0,-0.810633408232657,-0.819681367811714,True
+8,Equity volatility,Short position,0.23,percent/month per SD,re-estimated primary regression,432.0,0.2297116363963585,0.232275584020334,True
+8,Equity volatility,Long position,-0.84,percent/month per SD,re-estimated primary regression,432.0,-0.8272144564898906,-0.836447486968921,True
+8,Equity volatility,Basis-momentum,-0.6,percent/month per SD,re-estimated primary regression,432.0,-0.5975028200935318,-0.6041719029485865,True
+9,"Ours, 1975–2011",Aggregate variance,-8.3,percent/year per SD,re-estimated primary regression,432.0,-8.125386977140549,-8.331680304512828,True
+9,"Ours, 1975–2011",Average variance,-8.5,percent/year per SD,re-estimated primary regression,432.0,-8.5384441814866,-8.577142269673736,False
+9,"Ours, 1975–2025",Aggregate variance,-6.9,percent/year per SD,re-estimated primary regression,603.0,-6.774492128285292,-6.890651355100955,True
+9,"Ours, 1975–2025",Average variance,-7.6,percent/year per SD,re-estimated primary regression,603.0,-7.541796097462655,-7.564843930980732,True
+9,Boons and Porras Prado,Aggregate variance,-9.58,percent/year per SD,published comparison transcribed from slide,,,,
+9,Boons and Porras Prado,Average variance,-7.67,percent/year per SD,published comparison transcribed from slide,,,,
